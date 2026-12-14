@@ -1,0 +1,617 @@
+-- ============================================================================
+-- Personal Portfolio & Dynamic Media Library CMS — Complete Supabase Setup
+-- Hardened per Supabase Postgres Best Practices (RLS initPlan, private helper
+-- schema, single permissive policy per role/action, full FK indexing).
+-- ============================================================================
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Private non-exposed schema for internal security helpers
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 1. Admin authorization registry
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  email text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION private.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.admin_users au
+    WHERE au.user_id = (SELECT auth.uid())
+  );
+$$;
+
+REVOKE EXECUTE ON FUNCTION private.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
+
+-- Clean up legacy public.is_admin() if previously installed
+DROP FUNCTION IF EXISTS public.is_admin() CASCADE;
+
+-- Updated-at trigger helper with immutable search_path
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+-- ----------------------------------------------------------------------------
+-- 2. Media Categories (Personal, Hackathons, College Events, Projects, etc.)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.media_categories (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  slug text NOT NULL UNIQUE,
+  description text NOT NULL DEFAULT '',
+  color text NOT NULL DEFAULT '#6366F1',
+  icon text NOT NULL DEFAULT 'sparkles',
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_media_categories_updated_at ON public.media_categories;
+CREATE TRIGGER trg_media_categories_updated_at
+  BEFORE UPDATE ON public.media_categories
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 3. Media Items (Photos, Videos, Certificates, Documentation)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.media_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  caption text NOT NULL DEFAULT '',
+  description text NOT NULL DEFAULT '',
+  media_type text NOT NULL CHECK (media_type IN ('image', 'video', 'document')),
+  mime_type text NOT NULL,
+  file_name text NOT NULL,
+  file_size bigint NOT NULL DEFAULT 0,
+  storage_bucket text NOT NULL DEFAULT 'portfolio-media',
+  storage_path text NOT NULL UNIQUE,
+  public_url text NOT NULL,
+  thumbnail_path text,
+  thumbnail_url text,
+  width integer,
+  height integer,
+  duration_seconds real,
+  category_id uuid REFERENCES public.media_categories(id) ON DELETE SET NULL,
+  tags text[] NOT NULL DEFAULT '{}',
+  captured_at timestamptz,
+  is_published boolean NOT NULL DEFAULT true,
+  is_featured boolean NOT NULL DEFAULT false,
+  sort_order integer NOT NULL DEFAULT 0,
+  uploaded_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_media_items_published_created
+  ON public.media_items (is_published, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_media_items_category
+  ON public.media_items (category_id);
+CREATE INDEX IF NOT EXISTS idx_media_items_type
+  ON public.media_items (media_type);
+CREATE INDEX IF NOT EXISTS idx_media_items_uploaded_by
+  ON public.media_items (uploaded_by);
+CREATE INDEX IF NOT EXISTS idx_media_items_tags
+  ON public.media_items USING GIN (tags);
+
+DROP TRIGGER IF EXISTS trg_media_items_updated_at ON public.media_items;
+CREATE TRIGGER trg_media_items_updated_at
+  BEFORE UPDATE ON public.media_items
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 4. Albums (Unlimited dynamic albums with cover photo, event date, tags)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.albums (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  slug text NOT NULL UNIQUE,
+  description text NOT NULL DEFAULT '',
+  cover_media_id uuid REFERENCES public.media_items(id) ON DELETE SET NULL,
+  category_id uuid REFERENCES public.media_categories(id) ON DELETE SET NULL,
+  tags text[] NOT NULL DEFAULT '{}',
+  event_date date,
+  location text NOT NULL DEFAULT '',
+  is_published boolean NOT NULL DEFAULT true,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_albums_published_date
+  ON public.albums (is_published, event_date DESC NULLS LAST, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_albums_category
+  ON public.albums (category_id);
+CREATE INDEX IF NOT EXISTS idx_albums_cover_media
+  ON public.albums (cover_media_id);
+CREATE INDEX IF NOT EXISTS idx_albums_tags
+  ON public.albums USING GIN (tags);
+
+DROP TRIGGER IF EXISTS trg_albums_updated_at ON public.albums;
+CREATE TRIGGER trg_albums_updated_at
+  BEFORE UPDATE ON public.albums
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 5. Album <-> Media Many-to-Many Join Table
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.album_media (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  album_id uuid NOT NULL REFERENCES public.albums(id) ON DELETE CASCADE,
+  media_id uuid NOT NULL REFERENCES public.media_items(id) ON DELETE CASCADE,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (album_id, media_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_album_media_album
+  ON public.album_media (album_id, sort_order, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_album_media_media
+  ON public.album_media (media_id);
+
+-- ----------------------------------------------------------------------------
+-- 6. Projects (Each project owns its own structured media collection)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.projects (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  slug text NOT NULL UNIQUE,
+  tagline text NOT NULL DEFAULT '',
+  description text NOT NULL DEFAULT '',
+  tech_stack text[] NOT NULL DEFAULT '{}',
+  github_url text NOT NULL DEFAULT '',
+  live_demo_url text NOT NULL DEFAULT '',
+  cover_media_id uuid REFERENCES public.media_items(id) ON DELETE SET NULL,
+  category_label text NOT NULL DEFAULT 'Engineering Project',
+  event_date date,
+  featured boolean NOT NULL DEFAULT false,
+  is_published boolean NOT NULL DEFAULT true,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_projects_published_sort
+  ON public.projects (is_published, featured DESC, sort_order, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_projects_cover_media
+  ON public.projects (cover_media_id);
+
+DROP TRIGGER IF EXISTS trg_projects_updated_at ON public.projects;
+CREATE TRIGGER trg_projects_updated_at
+  BEFORE UPDATE ON public.projects
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 7. Project <-> Media Join Table with Role Classification
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.project_media (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
+  media_id uuid NOT NULL REFERENCES public.media_items(id) ON DELETE CASCADE,
+  role text NOT NULL DEFAULT 'screenshot' CHECK (
+    role IN (
+      'cover',
+      'screenshot',
+      'development',
+      'presentation',
+      'demo_video',
+      'documentation',
+      'certificate',
+      'other'
+    )
+  ),
+  caption_override text NOT NULL DEFAULT '',
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (project_id, media_id, role)
+);
+
+CREATE INDEX IF NOT EXISTS idx_project_media_project
+  ON public.project_media (project_id, role, sort_order, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_project_media_media
+  ON public.project_media (media_id);
+
+-- ----------------------------------------------------------------------------
+-- 8. Dynamic Site Profile (Owner bio, links, resume, avatar managed in CMS)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.site_profile (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id = true),
+  owner_name text NOT NULL DEFAULT 'Portfolio Owner',
+  headline text NOT NULL DEFAULT 'Builder, Developer & Visual Storyteller',
+  subheadline text NOT NULL DEFAULT 'Crafting impactful software systems while documenting hackathons, engineering journeys, and creative memories.',
+  bio text NOT NULL DEFAULT 'Welcome to my living portfolio. Every project showcase, event album, photograph, video demo, and certificate here is dynamically published from my personal media CMS.',
+  location text NOT NULL DEFAULT '',
+  email text NOT NULL DEFAULT '',
+  github_url text NOT NULL DEFAULT '',
+  linkedin_url text NOT NULL DEFAULT '',
+  website_url text NOT NULL DEFAULT '',
+  availability_text text NOT NULL DEFAULT 'Open to collaborations & engineering opportunities',
+  avatar_media_id uuid REFERENCES public.media_items(id) ON DELETE SET NULL,
+  resume_media_id uuid REFERENCES public.media_items(id) ON DELETE SET NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_site_profile_avatar_media
+  ON public.site_profile (avatar_media_id);
+CREATE INDEX IF NOT EXISTS idx_site_profile_resume_media
+  ON public.site_profile (resume_media_id);
+
+DROP TRIGGER IF EXISTS trg_site_profile_updated_at ON public.site_profile;
+CREATE TRIGGER trg_site_profile_updated_at
+  BEFORE UPDATE ON public.site_profile
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
+-- 9. Row Level Security (RLS)
+-- ----------------------------------------------------------------------------
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.site_profile ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.media_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.media_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.albums ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.album_media ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_media ENABLE ROW LEVEL SECURITY;
+
+-- admin_users
+DROP POLICY IF EXISTS "Admins can read admin_users" ON public.admin_users;
+CREATE POLICY "Admins can read admin_users"
+  ON public.admin_users FOR SELECT
+  TO authenticated
+  USING (user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()));
+
+-- site_profile
+DROP POLICY IF EXISTS "Public can read site_profile" ON public.site_profile;
+CREATE POLICY "Public can read site_profile"
+  ON public.site_profile FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Admins can insert site_profile" ON public.site_profile;
+CREATE POLICY "Admins can insert site_profile"
+  ON public.site_profile FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update site_profile" ON public.site_profile;
+CREATE POLICY "Admins can update site_profile"
+  ON public.site_profile FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+-- media_categories
+DROP POLICY IF EXISTS "Public can read media_categories" ON public.media_categories;
+CREATE POLICY "Public can read media_categories"
+  ON public.media_categories FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Admins can manage media_categories" ON public.media_categories;
+DROP POLICY IF EXISTS "Admins can insert media_categories" ON public.media_categories;
+CREATE POLICY "Admins can insert media_categories"
+  ON public.media_categories FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update media_categories" ON public.media_categories;
+CREATE POLICY "Admins can update media_categories"
+  ON public.media_categories FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete media_categories" ON public.media_categories;
+CREATE POLICY "Admins can delete media_categories"
+  ON public.media_categories FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- media_items
+DROP POLICY IF EXISTS "Public can view published media_items" ON public.media_items;
+DROP POLICY IF EXISTS "Anon can view published media_items" ON public.media_items;
+CREATE POLICY "Anon can view published media_items"
+  ON public.media_items FOR SELECT
+  TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "Authenticated can view published or admin media_items" ON public.media_items;
+CREATE POLICY "Authenticated can view published or admin media_items"
+  ON public.media_items FOR SELECT
+  TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can insert media_items" ON public.media_items;
+CREATE POLICY "Admins can insert media_items"
+  ON public.media_items FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update media_items" ON public.media_items;
+CREATE POLICY "Admins can update media_items"
+  ON public.media_items FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete media_items" ON public.media_items;
+CREATE POLICY "Admins can delete media_items"
+  ON public.media_items FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- albums
+DROP POLICY IF EXISTS "Public can view published albums" ON public.albums;
+DROP POLICY IF EXISTS "Anon can view published albums" ON public.albums;
+CREATE POLICY "Anon can view published albums"
+  ON public.albums FOR SELECT
+  TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "Authenticated can view published or admin albums" ON public.albums;
+CREATE POLICY "Authenticated can view published or admin albums"
+  ON public.albums FOR SELECT
+  TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can insert albums" ON public.albums;
+CREATE POLICY "Admins can insert albums"
+  ON public.albums FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update albums" ON public.albums;
+CREATE POLICY "Admins can update albums"
+  ON public.albums FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete albums" ON public.albums;
+CREATE POLICY "Admins can delete albums"
+  ON public.albums FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- album_media
+DROP POLICY IF EXISTS "Public can view published album_media" ON public.album_media;
+DROP POLICY IF EXISTS "Anon can view published album_media" ON public.album_media;
+CREATE POLICY "Anon can view published album_media"
+  ON public.album_media FOR SELECT
+  TO anon
+  USING (
+    EXISTS (SELECT 1 FROM public.albums a WHERE a.id = album_id AND a.is_published = true)
+    AND EXISTS (SELECT 1 FROM public.media_items m WHERE m.id = media_id AND m.is_published = true)
+  );
+
+DROP POLICY IF EXISTS "Authenticated can view published or admin album_media" ON public.album_media;
+CREATE POLICY "Authenticated can view published or admin album_media"
+  ON public.album_media FOR SELECT
+  TO authenticated
+  USING (
+    (SELECT private.is_admin())
+    OR (
+      EXISTS (SELECT 1 FROM public.albums a WHERE a.id = album_id AND a.is_published = true)
+      AND EXISTS (SELECT 1 FROM public.media_items m WHERE m.id = media_id AND m.is_published = true)
+    )
+  );
+
+DROP POLICY IF EXISTS "Admins can manage album_media" ON public.album_media;
+DROP POLICY IF EXISTS "Admins can insert album_media" ON public.album_media;
+CREATE POLICY "Admins can insert album_media"
+  ON public.album_media FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update album_media" ON public.album_media;
+CREATE POLICY "Admins can update album_media"
+  ON public.album_media FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete album_media" ON public.album_media;
+CREATE POLICY "Admins can delete album_media"
+  ON public.album_media FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- projects
+DROP POLICY IF EXISTS "Public can view published projects" ON public.projects;
+DROP POLICY IF EXISTS "Anon can view published projects" ON public.projects;
+CREATE POLICY "Anon can view published projects"
+  ON public.projects FOR SELECT
+  TO anon
+  USING (is_published = true);
+
+DROP POLICY IF EXISTS "Authenticated can view published or admin projects" ON public.projects;
+CREATE POLICY "Authenticated can view published or admin projects"
+  ON public.projects FOR SELECT
+  TO authenticated
+  USING (is_published = true OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can insert projects" ON public.projects;
+CREATE POLICY "Admins can insert projects"
+  ON public.projects FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update projects" ON public.projects;
+CREATE POLICY "Admins can update projects"
+  ON public.projects FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete projects" ON public.projects;
+CREATE POLICY "Admins can delete projects"
+  ON public.projects FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- project_media
+DROP POLICY IF EXISTS "Public can view published project_media" ON public.project_media;
+DROP POLICY IF EXISTS "Anon can view published project_media" ON public.project_media;
+CREATE POLICY "Anon can view published project_media"
+  ON public.project_media FOR SELECT
+  TO anon
+  USING (
+    EXISTS (SELECT 1 FROM public.projects p WHERE p.id = project_id AND p.is_published = true)
+    AND EXISTS (SELECT 1 FROM public.media_items m WHERE m.id = media_id AND m.is_published = true)
+  );
+
+DROP POLICY IF EXISTS "Authenticated can view published or admin project_media" ON public.project_media;
+CREATE POLICY "Authenticated can view published or admin project_media"
+  ON public.project_media FOR SELECT
+  TO authenticated
+  USING (
+    (SELECT private.is_admin())
+    OR (
+      EXISTS (SELECT 1 FROM public.projects p WHERE p.id = project_id AND p.is_published = true)
+      AND EXISTS (SELECT 1 FROM public.media_items m WHERE m.id = media_id AND m.is_published = true)
+    )
+  );
+
+DROP POLICY IF EXISTS "Admins can manage project_media" ON public.project_media;
+DROP POLICY IF EXISTS "Admins can insert project_media" ON public.project_media;
+CREATE POLICY "Admins can insert project_media"
+  ON public.project_media FOR INSERT
+  TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update project_media" ON public.project_media;
+CREATE POLICY "Admins can update project_media"
+  ON public.project_media FOR UPDATE
+  TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete project_media" ON public.project_media;
+CREATE POLICY "Admins can delete project_media"
+  ON public.project_media FOR DELETE
+  TO authenticated
+  USING ((SELECT private.is_admin()));
+
+-- ----------------------------------------------------------------------------
+-- 10. Storage Bucket & Storage Policies
+-- ----------------------------------------------------------------------------
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'portfolio-media',
+  'portfolio-media',
+  true,
+  262144000,
+  ARRAY[
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+    'image/avif',
+    'image/svg+xml',
+    'video/mp4',
+    'video/webm',
+    'video/quicktime',
+    'video/x-m4v',
+    'application/pdf',
+    'text/markdown',
+    'text/plain',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = EXCLUDED.public,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "Public can read published portfolio media" ON storage.objects;
+DROP POLICY IF EXISTS "Anon can read published portfolio media" ON storage.objects;
+CREATE POLICY "Anon can read published portfolio media"
+  ON storage.objects FOR SELECT
+  TO anon
+  USING (
+    bucket_id = 'portfolio-media'
+    AND EXISTS (
+      SELECT 1
+      FROM public.media_items m
+      WHERE (m.storage_path = name OR m.thumbnail_path = name)
+        AND m.is_published = true
+    )
+  );
+
+DROP POLICY IF EXISTS "Authenticated can read published or admin portfolio media" ON storage.objects;
+CREATE POLICY "Authenticated can read published or admin portfolio media"
+  ON storage.objects FOR SELECT
+  TO authenticated
+  USING (
+    bucket_id = 'portfolio-media'
+    AND (
+      (SELECT private.is_admin())
+      OR EXISTS (
+        SELECT 1
+        FROM public.media_items m
+        WHERE (m.storage_path = name OR m.thumbnail_path = name)
+          AND m.is_published = true
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS "Admins can upload portfolio media" ON storage.objects;
+CREATE POLICY "Admins can upload portfolio media"
+  ON storage.objects FOR INSERT
+  TO authenticated
+  WITH CHECK (bucket_id = 'portfolio-media' AND (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update portfolio media" ON storage.objects;
+CREATE POLICY "Admins can update portfolio media"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (bucket_id = 'portfolio-media' AND (SELECT private.is_admin()))
+  WITH CHECK (bucket_id = 'portfolio-media' AND (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete portfolio media" ON storage.objects;
+CREATE POLICY "Admins can delete portfolio media"
+  ON storage.objects FOR DELETE
+  TO authenticated
+  USING (bucket_id = 'portfolio-media' AND (SELECT private.is_admin()));
+
+-- ----------------------------------------------------------------------------
+-- 11. Default Structural Taxonomy (Categories & Initial Profile Row Only)
+--     Note: Zero fake sample photos or placeholder media items are seeded.
+-- ----------------------------------------------------------------------------
+INSERT INTO public.site_profile (id)
+VALUES (true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.media_categories (name, slug, description, color, icon, sort_order)
+VALUES
+  ('Personal', 'personal', 'Personal photographs and everyday creative memories', '#6366F1', 'camera', 1),
+  ('Hackathons', 'hackathons', 'Hackathon sprints, demos, pitches, and team moments', '#EC4899', 'trophy', 2),
+  ('College Events', 'college-events', 'Campus fests, tech clubs, and student community highlights', '#8B5CF6', 'calendar', 3),
+  ('Projects', 'projects', 'Application screenshots, architecture diagrams, and demo videos', '#0EA5E9', 'code', 4),
+  ('Presentations', 'presentations', 'Technical talks, slide decks, and stage presentations', '#F59E0B', 'presentation', 5),
+  ('Certificates & Achievements', 'certificates', 'Verified certificates, awards, and competition honors', '#10B981', 'award', 6),
+  ('Internships', 'internships', 'Industry experience, team collaborations, and milestones', '#3B82F6', 'briefcase', 7),
+  ('Workshops & Seminars', 'workshops', 'Hands-on workshops, bootcamps, and seminar memories', '#14B8A6', 'sparkles', 8)
+ON CONFLICT (slug) DO NOTHING;

@@ -1,0 +1,147 @@
+export type MediaType = "image" | "video" | "document";
+
+export type ProjectMediaRole =
+  | "cover"
+  | "screenshot"
+  | "development"
+  | "presentation"
+  | "demo_video"
+  | "documentation"
+  | "certificate"
+  | "other";
+
+export interface MediaCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  color: string;
+  icon: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MediaItem {
+  id: string;
+  title: string;
+  caption: string;
+  description: string;
+  media_type: MediaType;
+  mime_type: string;
+  file_name: string;
+  file_size: number;
+  storage_bucket: string;
+  storage_path: string;
+  public_url: string;
+  thumbnail_path: string | null;
+  thumbnail_url: string | null;
+  width: number | null;
+  height: number | null;
+  duration_seconds: number | null;
+  category_id: string | null;
+  tags: string[];
+  captured_at: string | null;
+  is_published: boolean;
+  is_featured: boolean;
+  sort_order: number;
+  uploaded_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MediaItemEnriched extends MediaItem {
+  category: MediaCategory | null;
+  albums: Array<{ id: string; title: string; slug: string }>;
+  projects: Array<{ id: string; title: string; slug: string; role: ProjectMediaRole }>;
+}
+
+export interface Album {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  cover_media_id: string | null;
+  category_id: string | null;
+  tags: string[];
+  event_date: string | null;
+  location: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AlbumWithDetails extends Album {
+  category: MediaCategory | null;
+  cover_media: MediaItem | null;
+  media_count: number;
+  photo_count: number;
+  video_count: number;
+  items?: MediaItemEnriched[];
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  slug: string;
+  tagline: string;
+  description: string;
+  tech_stack: string[];
+  github_url: string;
+  live_demo_url: string;
+  cover_media_id: string | null;
+  category_label: string;
+  event_date: string | null;
+  featured: boolean;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectMediaLink {
+  id: string;
+  project_id: string;
+  media_id: string;
+  role: ProjectMediaRole;
+  caption_override: string;
+  sort_order: number;
+  created_at: string;
+  media: MediaItem | null;
+}
+
+export interface ProjectWithDetails extends Project {
+  cover_media: MediaItem | null;
+  media_links: ProjectMediaLink[];
+}
+
+export interface SiteProfile {
+  id: boolean;
+  owner_name: string;
+  headline: string;
+  subheadline: string;
+  bio: string;
+  location: string;
+  email: string;
+  github_url: string;
+  linkedin_url: string;
+  website_url: string;
+  availability_text: string;
+  avatar_media_id: string | null;
+  resume_media_id: string | null;
+  updated_at: string;
+  avatar_media?: MediaItem | null;
+  resume_media?: MediaItem | null;
+}
+
+export interface SetupDiagnostics {
+  envConfigured: boolean;
+  serviceRoleConfigured: boolean;
+  databaseReady: boolean;
+  storageReady: boolean;
+  hasAdmin: boolean;
+  adminEmailRestriction: string | null;
+  missingTables: string[];
+  errorMessage: string | null;
+}
