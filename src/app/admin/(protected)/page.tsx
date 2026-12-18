@@ -8,18 +8,30 @@ import {
   HardDrive,
   Images,
   Settings,
+  Sparkles,
   UploadCloud,
+  UserCheck,
 } from "lucide-react";
-import { getAlbums, getMediaItems, getProjects } from "@/lib/cms-data";
+import {
+  getAlbums,
+  getEducationEntries,
+  getLearningItems,
+  getMediaItems,
+  getProjects,
+  getSkills,
+} from "@/lib/cms-data";
 import { formatFileSize } from "@/lib/media-utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const [media, albums, projects] = await Promise.all([
+  const [media, albums, projects, skills, education, learning] = await Promise.all([
     getMediaItems({ includeUnpublished: true }),
     getAlbums({ includeUnpublished: true }),
     getProjects({ includeUnpublished: true }),
+    getSkills({ includeUnpublished: true }),
+    getEducationEntries({ includeUnpublished: true }),
+    getLearningItems({ includeUnpublished: true }),
   ]);
 
   const totalBytes = media.reduce((sum, item) => sum + (item.file_size || 0), 0);
@@ -109,7 +121,35 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* Quick CMS Workflows */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Link
+          href="/admin/about"
+          className="group rounded-2xl border border-[#e7e2d8] bg-white p-5 hover:border-emerald-400 transition"
+        >
+          <UserCheck className="w-6 h-6 text-emerald-700 mb-3" />
+          <h2 className="text-base font-semibold text-neutral-900 flex items-center justify-between">
+            About, Education &amp; Learning
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition" />
+          </h2>
+          <p className="mt-1 text-xs text-neutral-600">
+            {education.length} education · {learning.length} learning focus items — update intro, goals, and study topics live.
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/skills"
+          className="group rounded-2xl border border-[#e7e2d8] bg-white p-5 hover:border-emerald-400 transition"
+        >
+          <Sparkles className="w-6 h-6 text-emerald-700 mb-3" />
+          <h2 className="text-base font-semibold text-neutral-900 flex items-center justify-between">
+            Skills &amp; Categories
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition" />
+          </h2>
+          <p className="mt-1 text-xs text-neutral-600">
+            {skills.length} published &amp; draft skills — add new languages, frameworks, and tools without code changes.
+          </p>
+        </Link>
+
         <Link
           href="/admin/media"
           className="group rounded-2xl border border-[#e7e2d8] bg-white p-5 hover:border-indigo-400 transition"
@@ -120,7 +160,7 @@ export default async function AdminOverviewPage() {
             <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition" />
           </h2>
           <p className="mt-1 text-xs text-neutral-600">
-            Drag & drop personal photos, hackathon clips, certificates, or project docs with live progress.
+            Drag &amp; drop personal photos, hackathon clips, certificates, or project docs with live progress.
           </p>
         </Link>
 

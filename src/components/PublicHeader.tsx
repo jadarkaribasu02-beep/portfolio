@@ -10,7 +10,7 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "framer-motion";
-import { Award, FolderKanban, Images, Lock, Mail, Menu, Sparkles, X } from "lucide-react";
+import { Award, FolderKanban, Images, Lock, Mail, Menu, Sparkles, User, Wrench, X } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -21,6 +21,8 @@ interface NavItem {
 
 const NAV_LINKS: NavItem[] = [
   { href: "/", label: "Overview", sectionId: "overview", icon: Sparkles },
+  { href: "/#about", label: "About", sectionId: "about", icon: User },
+  { href: "/#skills", label: "Skills", sectionId: "skills", icon: Wrench },
   { href: "/projects", label: "Projects", sectionId: "projects", icon: FolderKanban },
   { href: "/gallery", label: "Gallery", sectionId: "gallery", icon: Images },
   { href: "/#contact", label: "Contact", sectionId: "contact", icon: Mail },
@@ -55,7 +57,7 @@ export function PublicHeader({
   useEffect(() => {
     if (pathname !== "/") return;
 
-    const sectionIds = ["overview", "projects", "gallery", "contact"];
+    const sectionIds = ["overview", "about", "skills", "projects", "gallery", "contact"];
 
     const updateActiveFromScroll = () => {
       const scrollPos = window.scrollY;
@@ -96,7 +98,7 @@ export function PublicHeader({
       }
       return false;
     }
-    if (item.href === "/#contact") return false;
+    if (item.href.startsWith("/#")) return false;
     return item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
   }
 
@@ -192,10 +194,10 @@ export function PublicHeader({
                       <motion.span
                         layoutId="nav-active-underline"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-gradient-to-r from-[#bbf7d0] via-[#fef08a] to-[#bbf7d0]"
+                        className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-300"
                       />
                     )}
-                    <item.icon className="relative z-10 w-3 h-3" />
+                    <item.icon className="relative z-10 hidden lg:inline-block w-3 h-3" />
                     <span className="relative z-10">{item.label}</span>
                   </Link>
                 );

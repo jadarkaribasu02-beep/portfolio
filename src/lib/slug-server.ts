@@ -3,7 +3,7 @@ import { slugify } from "@/lib/media-utils";
 
 export async function ensureUniqueSlug(
   supabase: SupabaseClient,
-  table: "albums" | "projects" | "media_categories",
+  table: "albums" | "projects" | "media_categories" | "skill_categories",
   desiredTitleOrSlug: string,
   excludeId?: string
 ): Promise<string> {

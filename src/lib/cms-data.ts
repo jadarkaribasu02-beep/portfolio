@@ -1,8 +1,11 @@
 import { getSupabasePublicConfig } from "@/lib/env";
 import { createSupabasePublicClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
+  AboutProfile,
   Album,
   AlbumWithDetails,
+  EducationEntry,
+  LearningItem,
   MediaCategory,
   MediaItem,
   MediaItemEnriched,
@@ -11,6 +14,8 @@ import type {
   ProjectMediaRole,
   ProjectWithDetails,
   SiteProfile,
+  SkillCategory,
+  SkillItem,
 } from "@/types/cms";
 
 const DEFAULT_OWNER_NAME = "Karibasu Jadar";
@@ -365,4 +370,152 @@ export async function getProjectBySlug(
 ): Promise<ProjectWithDetails | null> {
   const projects = await getProjects(options);
   return projects.find((p) => p.slug === slug) ?? null;
+}
+
+export async function getAboutProfile(options?: {
+  includeUnpublished?: boolean;
+}): Promise<AboutProfile | null> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) return null;
+
+  let query = client.from("about_profile").select("*").eq("id", true);
+  if (!includeUnpublished) {
+    query = query.eq("is_published", true);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error || !data) return null;
+  return data as AboutProfile;
+}
+
+export async function getEducationEntries(options?: {
+  includeUnpublished?: boolean;
+}): Promise<EducationEntry[]> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) return [];
+
+  let query = client
+    .from("education_entries")
+    .select("*")
+    .order("is_current", { ascending: false })
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (!includeUnpublished) {
+    query = query.eq("is_published", true);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data as EducationEntry[];
+}
+
+export async function getSkillCategories(options?: {
+  includeUnpublished?: boolean;
+}): Promise<SkillCategory[]> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) return [];
+
+  let query = client
+    .from("skill_categories")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (!includeUnpublished) {
+    query = query.eq("is_published", true);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data as SkillCategory[];
+}
+
+export async function getSkills(options?: {
+  includeUnpublished?: boolean;
+}): Promise<SkillItem[]> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) return [];
+
+  let skillsQuery = client
+    .from("skills")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  let catsQuery = client
+    .from("skill_categories")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (!includeUnpublished) {
+    skillsQuery = skillsQuery.eq("is_published", true);
+    catsQuery = catsQuery.eq("is_published", true);
+  }
+
+  const [skillsRes, catsRes] = await Promise.all([skillsQuery, catsQuery]);
+  if (skillsRes.error || !skillsRes.data) return [];
+
+  const catMap = new Map(
+    ((catsRes.data ?? []) as SkillCategory[]).map((cat) => [cat.id, cat])
+  );
+
+  return (skillsRes.data as SkillItem[]).map((skill) => ({
+    ...skill,
+    category: skill.category_id ? catMap.get(skill.category_id) ?? null : null,
+  }));
+}
+
+export async function getLearningItems(options?: {
+  includeUnpublished?: boolean;
+}): Promise<LearningItem[]> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) return [];
+
+  let query = client
+    .from("learning_items")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (!includeUnpublished) {
+    query = query.eq("is_published", true);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data as LearningItem[];
+}
+
+export async function checkExtensionTablesReady(): Promise<{
+  ready: boolean;
+  missingTables: string[];
+}> {
+  const client = await getReadableClient(true);
+  const tables = [
+    "about_profile",
+    "education_entries",
+    "skill_categories",
+    "skills",
+    "learning_items",
+  ] as const;
+
+  if (!client) {
+    return { ready: false, missingTables: [...tables] };
+  }
+
+  const missing: string[] = [];
+  await Promise.all(
+    tables.map(async (table) => {
+      const { error } = await client.from(table).select("*", { count: "exact", head: true });
+      if (error) missing.push(table);
+    })
+  );
+
+  return { ready: missing.length === 0, missingTables: missing };
 }

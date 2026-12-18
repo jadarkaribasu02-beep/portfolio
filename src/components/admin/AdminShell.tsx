@@ -12,16 +12,20 @@ import {
   LogOut,
   Menu,
   Settings,
+  Sparkles,
+  UserCheck,
   X,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const ADMIN_LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/admin/about", label: "About & Learning", icon: UserCheck },
+  { href: "/admin/skills", label: "Skills & Categories", icon: Sparkles },
   { href: "/admin/media", label: "Media Library", icon: Images },
   { href: "/admin/albums", label: "Albums", icon: Camera },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
-  { href: "/admin/settings", label: "Settings & Categories", icon: Settings },
+  { href: "/admin/settings", label: "Settings & Profile", icon: Settings },
 ];
 
 export function AdminShell({

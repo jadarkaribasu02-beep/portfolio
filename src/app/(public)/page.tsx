@@ -3,34 +3,53 @@ import {
   ArrowRight,
   Award,
   ExternalLink,
-  FileDown,
   FolderKanban,
   Github,
   Globe,
-  Images,
-  Sparkles,
   UploadCloud,
 } from "lucide-react";
 import { AboutSection } from "@/components/AboutSection";
 import { ContactSection } from "@/components/ContactSection";
+import { HeroMotionAccent } from "@/components/HeroMotionAccent";
 import { HeroPortraitFrame } from "@/components/HeroPortraitFrame";
 import { PublicGalleryView } from "@/components/PublicGalleryView";
+import { SkillsSection } from "@/components/SkillsSection";
 import {
+  getAboutProfile,
   getCategories,
+  getEducationEntries,
+  getLearningItems,
   getMediaItems,
   getProjects,
   getSiteProfile,
+  getSkillCategories,
+  getSkills,
 } from "@/lib/cms-data";
 import { normalizeEnvValue } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [profile, categories, projects, media] = await Promise.all([
+  const [
+    profile,
+    categories,
+    projects,
+    media,
+    about,
+    education,
+    skillCategories,
+    skills,
+    learningItems,
+  ] = await Promise.all([
     getSiteProfile(false),
     getCategories(false),
     getProjects({ includeUnpublished: false }),
     getMediaItems({ includeUnpublished: false }),
+    getAboutProfile({ includeUnpublished: false }),
+    getEducationEntries({ includeUnpublished: false }),
+    getSkillCategories({ includeUnpublished: false }),
+    getSkills({ includeUnpublished: false }),
+    getLearningItems({ includeUnpublished: false }),
   ]);
 
   const featuredProjects =
@@ -56,6 +75,12 @@ export default async function HomePage() {
       normalizeEnvValue(process.env.CONTACT_WEBHOOK_URL)
   );
 
+  const heroStats = [
+    { label: "Published Media", value: media.length },
+    { label: "Projects", value: projects.length },
+    { label: "Categories", value: categories.length },
+  ];
+
   return (
     <div className="space-y-20 pb-20">
       {/* Editorial Hero */}
@@ -66,8 +91,8 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           <div className="lg:col-span-7 space-y-6">
             {profile.availability_text && (
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 px-3.5 py-1 text-xs font-medium text-indigo-800">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/75 px-3.5 py-1 text-xs font-medium text-emerald-900">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
                 <span>{profile.availability_text}</span>
               </div>
             )}
@@ -75,14 +100,14 @@ export default async function HomePage() {
             {/* Name Typography: Stylish Readable Handwritten Script + Clean Sans */}
             <div className="space-y-3 animate-editorial-reveal">
               <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-emerald-600/45" />
+                <span className="h-px w-8 bg-emerald-600/50" />
                 <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-neutral-500">
                   Personal Portfolio
                 </span>
               </div>
 
               <h1 className="font-script-name text-5xl sm:text-6xl lg:text-[4.65rem] font-bold tracking-[0.02em] text-neutral-900 leading-[1.04]">
-                Karibasu Jadar
+                {profile.owner_name}
               </h1>
 
               <p className="text-lg sm:text-xl font-medium tracking-tight text-neutral-800 pt-0.5">
@@ -90,59 +115,37 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl">
-              {profile.subheadline}
-            </p>
-
-            {profile.bio && (
-              <p className="text-sm text-neutral-600 leading-relaxed max-w-2xl">
-                {profile.bio}
+            {profile.subheadline && (
+              <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl">
+                {profile.subheadline}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/gallery"
-                className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-3 text-sm font-semibold text-white hover:bg-neutral-800 shadow-sm transition"
-              >
-                <Images className="w-4 h-4" /> Explore Visual Gallery
-              </Link>
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 rounded-full border border-[#dcd5c7] bg-white px-6 py-3 text-sm font-semibold text-neutral-900 hover:border-indigo-400 transition"
-              >
-                <FolderKanban className="w-4 h-4 text-indigo-600" /> View Projects
-              </Link>
-              {profile.resume_media?.public_url && (
-                <a
-                  href={profile.resume_media.public_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#dcd5c7] bg-white px-5 py-3 text-sm font-medium text-neutral-700 hover:border-indigo-400 transition"
-                >
-                  <FileDown className="w-4 h-4 text-indigo-600" /> Resume
-                </a>
-              )}
-            </div>
+            {/* Subtle kinetic engagement bar replacing hero CTA buttons */}
+            <HeroMotionAccent resumeUrl={profile.resume_media?.public_url ?? null} />
 
-            {/* Live Database Counters */}
-            <div className="pt-4 grid grid-cols-3 gap-4 max-w-lg">
-              <div className="rounded-2xl border border-[#e7e2d8] bg-white/90 p-3.5">
-                <p className="text-2xl font-semibold text-neutral-900">{media.length}</p>
-                <p className="text-xs text-neutral-500">Published Media</p>
-              </div>
-              <div className="rounded-2xl border border-[#e7e2d8] bg-white/90 p-3.5">
-                <p className="text-2xl font-semibold text-neutral-900">{projects.length}</p>
-                <p className="text-xs text-neutral-500">Projects</p>
-              </div>
-              <div className="rounded-2xl border border-[#e7e2d8] bg-white/90 p-3.5">
-                <p className="text-2xl font-semibold text-neutral-900">{categories.length}</p>
-                <p className="text-xs text-neutral-500">Categories</p>
-              </div>
+            {/* Refined & Consistent Statistics Cards */}
+            <div className="pt-3 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
+              {heroStats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-[#e7e2d8] bg-white px-4 py-3.5 shadow-2xs hover:border-emerald-300/80 transition"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-2xl sm:text-[1.7rem] font-semibold tracking-tight tabular-nums text-neutral-900">
+                      {stat.value}
+                    </p>
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/75" />
+                  </div>
+                  <p className="mt-1 text-[11px] sm:text-xs font-medium text-neutral-500 truncate">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Dynamic Hero Portrait Frame with Minimal Thin Circular Animation */}
+          {/* Stationary Dynamic Hero Portrait Frame with Snake-Like Emerald Loading Ring */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <HeroPortraitFrame
               ownerName={profile.owner_name}
@@ -153,8 +156,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* About Me */}
-      <AboutSection location={profile.location} />
+      {/* Dedicated Dynamic About Me Section */}
+      <AboutSection
+        about={about}
+        education={education}
+        learningItems={learningItems}
+        location={profile.location}
+      />
+
+      {/* Dedicated Dynamic Skills Section */}
+      <SkillsSection categories={skillCategories} skills={skills} />
 
       {/* Featured Projects */}
       <section
@@ -163,7 +174,7 @@ export default async function HomePage() {
       >
         <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-mono-meta uppercase tracking-wider text-indigo-600">
+            <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
               Engineering Showcase
             </span>
             <h2 className="font-display text-3xl sm:text-4xl text-neutral-900 mt-1">
@@ -172,7 +183,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
           >
             All Projects <ArrowRight className="w-4 h-4" />
           </Link>
@@ -180,14 +191,14 @@ export default async function HomePage() {
 
         {featuredProjects.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[#dfd9cd] bg-white p-10 text-center">
-            <FolderKanban className="w-9 h-9 text-indigo-500 mx-auto mb-3" />
+            <FolderKanban className="w-9 h-9 text-emerald-600 mx-auto mb-3" />
             <p className="text-base font-semibold text-neutral-900">No projects published yet</p>
             <p className="text-sm text-neutral-500 mt-1 max-w-md mx-auto">
               Create your projects in the Admin Studio and attach screenshots, demo videos, and documentation.
             </p>
             <Link
               href="/admin/projects"
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white"
             >
               <UploadCloud className="w-4 h-4" /> Add Projects in Admin
             </Link>
@@ -224,7 +235,7 @@ export default async function HomePage() {
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <Link href={`/projects/${project.slug}`}>
-                      <h3 className="text-xl font-semibold text-neutral-900 group-hover:text-indigo-600 transition">
+                      <h3 className="text-xl font-semibold text-neutral-900 group-hover:text-emerald-700 transition">
                         {project.title}
                       </h3>
                     </Link>
@@ -251,7 +262,7 @@ export default async function HomePage() {
                   <div className="pt-3 border-t border-[#efeae0] flex items-center justify-between gap-3">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                     >
                       Explore Project Media ({project.media_links.length}){" "}
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -295,23 +306,23 @@ export default async function HomePage() {
       >
         <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-mono-meta uppercase tracking-wider text-indigo-600">
+            <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
               Visual Library
             </span>
             <h2 className="font-display text-3xl sm:text-4xl text-neutral-900 mt-1">
-              Recent Photographs & Clips
+              Recent Photographs &amp; Clips
             </h2>
           </div>
           <div className="flex items-center gap-4">
             <Link
               href="/achievements"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-neutral-700 hover:text-indigo-600"
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-neutral-700 hover:text-emerald-700"
             >
               <Award className="w-3.5 h-3.5" /> Certificates
             </Link>
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
             >
               Full Gallery <ExternalLink className="w-3.5 h-3.5" />
             </Link>
@@ -321,7 +332,7 @@ export default async function HomePage() {
         <PublicGalleryView items={featuredMedia} categories={categories} hideAlbumFilter />
       </section>
 
-      {/* Contact Section (in place of public Albums section) */}
+      {/* Contact Section */}
       <ContactSection profile={profile} deliveryConfigured={deliveryConfigured} />
     </div>
   );

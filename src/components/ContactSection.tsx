@@ -125,11 +125,11 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-mono-meta uppercase tracking-wider text-indigo-600">
+            <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
               Get In Touch
             </span>
             <h2 className="font-display text-3xl sm:text-4xl text-neutral-900 mt-1">
-              Contact & Connect
+              Contact &amp; Connect
             </h2>
           </div>
           {profile.location && (

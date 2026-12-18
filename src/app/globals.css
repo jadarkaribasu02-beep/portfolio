@@ -7,8 +7,8 @@
   --ink-primary: #171717;
   --ink-secondary: #57534e;
   --border-subtle: #e7e2d8;
-  --accent-primary: #4f46e5;
-  --accent-soft: #eef2ff;
+  --accent-primary: #059669;
+  --accent-soft: #ecfdf5;
 }
 
 html {
@@ -81,27 +81,15 @@ body {
 @keyframes editorialReveal {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.96);
-    filter: blur(6px);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
-@keyframes heroFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-@keyframes haloSpin {
+@keyframes emeraldSnakeOrbit {
   from {
     transform: rotate(0deg);
   }
@@ -110,27 +98,15 @@ body {
   }
 }
 
-@keyframes ambientPulse {
+@keyframes emeraldSnakeLength {
   0%,
   100% {
-    opacity: 0.65;
-    transform: scale(0.98);
-    background-position: 0% 50%;
+    stroke-dasharray: 165 1130;
+    stroke-dashoffset: 0;
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.04);
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes pastelGlowShift {
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-  50% {
-    filter: hue-rotate(10deg);
+    stroke-dasharray: 275 1020;
+    stroke-dashoffset: -38;
   }
 }
 
@@ -139,27 +115,22 @@ body {
 }
 
 .animate-editorial-reveal {
-  animation: editorialReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: editorialReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-hero-float {
-  animation: heroFloat 6.5s ease-in-out infinite;
+.animate-snake-orbit {
+  animation: emeraldSnakeOrbit 3.6s linear infinite;
+  transform-origin: center;
 }
 
-.animate-halo-spin {
-  animation: haloSpin 20s linear infinite;
-}
-
-.animate-ambient-pulse {
-  background-size: 200% 200%;
-  animation: ambientPulse 9s ease-in-out infinite, pastelGlowShift 14s ease-in-out infinite;
+.animate-snake-arc {
+  animation: emeraldSnakeLength 2.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-reveal,
-  .animate-hero-float,
-  .animate-halo-spin,
-  .animate-ambient-pulse {
+  .animate-snake-orbit,
+  .animate-snake-arc {
     animation: none;
   }
 }

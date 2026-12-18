@@ -23,7 +23,9 @@ export function getSupabasePublicConfig(): SupabasePublicConfig {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   );
   const looksPlaceholder =
-    url.includes("your-project-id") || anonKey.includes("your-anon-public-key");
+    url.includes("your-project-id") ||
+    anonKey.includes("your-anon-public-key") ||
+    anonKey.includes("your_publishable_key");
 
   const configured = Boolean(url && anonKey && !looksPlaceholder && url.startsWith("http"));
   return { url, anonKey, configured };
@@ -39,7 +41,13 @@ export function getSupabaseServiceRoleKey(): string | null {
   for (const candidate of candidates) {
     const key = normalizeEnvValue(candidate);
     if (!key) continue;
-    if (key.includes("your-service-role-key") || key.includes("your-secret-key")) continue;
+    if (
+      key.includes("your-service-role-key") ||
+      key.includes("your-secret-key") ||
+      key.includes("your_secret_key_here")
+    ) {
+      continue;
+    }
     return key;
   }
 
@@ -48,7 +56,9 @@ export function getSupabaseServiceRoleKey(): string | null {
 
 export function getAdminEmailRestriction(): string | null {
   const email = normalizeEnvValue(process.env.ADMIN_EMAIL).toLowerCase();
-  if (!email || email === "you@example.com") return null;
+  if (!email || email === "you@example.com" || email === "your_email@example.com") {
+    return null;
+  }
   return email;
 }
 

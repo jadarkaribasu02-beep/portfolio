@@ -30,8 +30,8 @@ npm install
 
 ### 2. Configure Supabase Database & Storage
 1. Create a Supabase project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** in your Supabase Dashboard, paste the contents of `supabase/setup.sql`, and run it.
-   - This creates all tables (`admin_users`, `site_profile`, `media_categories`, `media_items`, `albums`, `album_media`, `projects`, `project_media`), indexes, Row Level Security policies, the `portfolio-media` Storage bucket, and Storage RLS policies.
+2. Open **SQL Editor** in your Supabase Dashboard, paste the contents of `supabase/setup.sql`, and run it (for existing databases upgrading from `001_initial_schema.sql`, run `supabase/migrations/002_portfolio_cms_extensions.sql` instead).
+   - This creates all tables (`admin_users`, `site_profile`, `media_categories`, `media_items`, `albums`, `album_media`, `projects`, `project_media`, `about_profile`, `education_entries`, `skill_categories`, `skills`, `learning_items`), indexes, Row Level Security policies, the `portfolio-media` Storage bucket, and Storage RLS policies.
 
 ### 3. Configure `.env.local`
 Copy `.env.example` to `.env.local` and fill in your Supabase keys from **Project Settings -> API**:

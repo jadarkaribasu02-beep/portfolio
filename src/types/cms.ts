@@ -145,3 +145,74 @@ export interface SetupDiagnostics {
   missingTables: string[];
   errorMessage: string | null;
 }
+
+export interface AboutProfile {
+  id: boolean;
+  headline: string;
+  personal_intro: string;
+  interests: string[];
+  career_goals: string;
+  current_focus: string;
+  is_published: boolean;
+  updated_at: string;
+}
+
+export interface EducationEntry {
+  id: string;
+  institution: string;
+  degree: string;
+  field_of_study: string;
+  start_year: string;
+  end_year: string;
+  grade: string;
+  location: string;
+  description: string;
+  is_current: boolean;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SkillCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  icon: string;
+  sort_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SkillItem {
+  id: string;
+  name: string;
+  category_id: string | null;
+  proficiency_level: string | null;
+  icon: string;
+  description: string;
+  is_featured: boolean;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+  category?: SkillCategory | null;
+}
+
+export type LearningStatus = "exploring" | "active" | "building" | "completed";
+
+export interface LearningItem {
+  id: string;
+  title: string;
+  category_label: string;
+  status: LearningStatus;
+  description: string;
+  resource_url: string;
+  started_label: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
