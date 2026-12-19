@@ -127,11 +127,11 @@ export default async function HomePage() {
             <HeroMotionAccent resumeUrl={profile.resume_media?.public_url ?? null} />
 
             {/* Refined & Consistent Statistics Cards */}
-            <div className="pt-3 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
+            <div className="pt-3 grid grid-cols-3 gap-2.5 sm:gap-4 max-w-lg">
               {heroStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-[#e7e2d8] bg-white px-4 py-3.5 shadow-2xs hover:border-emerald-300/80 transition"
+                  className="rounded-2xl border border-[#e7e2d8] bg-white px-3 py-3 sm:px-4 sm:py-3.5 shadow-2xs hover:border-emerald-300/80 transition"
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-2xl sm:text-[1.7rem] font-semibold tracking-tight tabular-nums text-neutral-900">
@@ -139,7 +139,7 @@ export default async function HomePage() {
                     </p>
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/75" />
                   </div>
-                  <p className="mt-1 text-[11px] sm:text-xs font-medium text-neutral-500 truncate">
+                  <p className="mt-1 text-[11px] sm:text-xs font-medium leading-tight text-neutral-500">
                     {stat.label}
                   </p>
                 </div>
