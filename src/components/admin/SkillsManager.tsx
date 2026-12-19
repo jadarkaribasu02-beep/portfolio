@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   Edit3,
   Eye,
@@ -44,6 +46,7 @@ export function SkillsManager({
   // Filters
   const [search, setSearch] = useState("");
   const [filterCategoryId, setFilterCategoryId] = useState("all");
+  const [reorderingKey, setReorderingKey] = useState<string | null>(null);
 
   // Skill Modal state
   const [skillModalOpen, setSkillModalOpen] = useState(false);
@@ -284,6 +287,83 @@ export function SkillsManager({
     }
   }
 
+  async function reorderListPair<T extends { id: string; sort_order: number }>(opts: {
+    items: T[];
+    setItems: (next: T[]) => void;
+    firstId: string;
+    secondId: string;
+    endpoint: string;
+    label: string;
+  }) {
+    const { items, setItems, firstId, secondId, endpoint, label } = opts;
+    const idxA = items.findIndex((item) => item.id === firstId);
+    const idxB = items.findIndex((item) => item.id === secondId);
+    if (idxA === -1 || idxB === -1) return;
+
+    const previous = items;
+    const next = [...items];
+    [next[idxA], next[idxB]] = [next[idxB], next[idxA]];
+    const indexed = next.map((item, sortIndex) => ({ ...item, sort_order: sortIndex }));
+
+    setReorderingKey(firstId);
+    setItems(indexed);
+    setFeedback(null);
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderedIds: indexed.map((item) => item.id) }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(json.error ?? `Failed to save ${label} order.`);
+      }
+      setFeedback({ type: "success", text: `${label} order updated on public portfolio.` });
+    } catch (err) {
+      setItems(previous);
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : `Failed to reorder ${label}.`,
+      });
+    } finally {
+      setReorderingKey(null);
+    }
+  }
+
+  function handleMoveSkill(visibleIndex: number, delta: -1 | 1) {
+    if (search.trim()) return;
+    const neighborIndex = visibleIndex + delta;
+    const current = filteredSkills[visibleIndex];
+    const neighbor = filteredSkills[neighborIndex];
+    if (!current || !neighbor) return;
+
+    void reorderListPair({
+      items: skills,
+      setItems: setSkills,
+      firstId: current.id,
+      secondId: neighbor.id,
+      endpoint: "/api/admin/skills/reorder",
+      label: "Skill",
+    });
+  }
+
+  function handleMoveCategory(catIndex: number, delta: -1 | 1) {
+    const neighborIndex = catIndex + delta;
+    const current = categories[catIndex];
+    const neighbor = categories[neighborIndex];
+    if (!current || !neighbor) return;
+
+    void reorderListPair({
+      items: categories,
+      setItems: setCategories,
+      firstId: current.id,
+      secondId: neighbor.id,
+      endpoint: "/api/admin/skill-categories/reorder",
+      label: "Category",
+    });
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -426,8 +506,9 @@ export function SkillsManager({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredSkills.map((skill) => {
+              {filteredSkills.map((skill, visibleIdx) => {
                 const Icon = getSkillIcon(skill.icon);
+                const disableReorder = Boolean(search.trim()) || reorderingKey !== null;
                 return (
                   <div
                     key={skill.id}
@@ -483,21 +564,45 @@ export function SkillsManager({
                       )}
                     </div>
 
-                    <div className="pt-2.5 border-t border-[#efeae0] flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditSkill(skill)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSkill(skill)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
-                      </button>
+                    <div className="pt-2.5 border-t border-[#efeae0] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={disableReorder || visibleIdx === 0}
+                          onClick={() => handleMoveSkill(visibleIdx, -1)}
+                          title={search.trim() ? "Clear search to reorder skills" : "Move earlier"}
+                          aria-label={`Move ${skill.name} earlier`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e7e2d8] text-neutral-600 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none transition"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={disableReorder || visibleIdx === filteredSkills.length - 1}
+                          onClick={() => handleMoveSkill(visibleIdx, 1)}
+                          title={search.trim() ? "Clear search to reorder skills" : "Move later"}
+                          aria-label={`Move ${skill.name} later`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e7e2d8] text-neutral-600 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none transition"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditSkill(skill)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSkill(skill)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -517,9 +622,10 @@ export function SkillsManager({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {categories.map((cat) => {
+              {categories.map((cat, catIdx) => {
                 const Icon = getSkillIcon(cat.icon);
                 const skillCount = skills.filter((s) => s.category_id === cat.id).length;
+                const disableCatReorder = reorderingKey !== null;
                 return (
                   <div
                     key={cat.id}
@@ -556,21 +662,45 @@ export function SkillsManager({
                       )}
                     </div>
 
-                    <div className="pt-2.5 border-t border-[#efeae0] flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditCategory(cat)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteCategory(cat)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
-                      </button>
+                    <div className="pt-2.5 border-t border-[#efeae0] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={disableCatReorder || catIdx === 0}
+                          onClick={() => handleMoveCategory(catIdx, -1)}
+                          title="Move category earlier"
+                          aria-label={`Move ${cat.name} earlier`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e7e2d8] text-neutral-600 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none transition"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={disableCatReorder || catIdx === categories.length - 1}
+                          onClick={() => handleMoveCategory(catIdx, 1)}
+                          title="Move category later"
+                          aria-label={`Move ${cat.name} later`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e7e2d8] text-neutral-600 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none transition"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditCategory(cat)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategory(cat)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );

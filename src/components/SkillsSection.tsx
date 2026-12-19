@@ -173,39 +173,56 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-                      {items.map((skill) => {
-                        const SkillIcon = getSkillIcon(skill.icon);
-                        return (
-                          <div
-                            key={skill.id}
-                            className="group rounded-2xl border border-[#e7e2d8] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
-                          >
-                            <div className="flex items-start justify-between gap-2.5">
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#faf8f5] border border-[#e7e2d8] text-emerald-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 transition">
-                                  <SkillIcon className="w-4 h-4" />
-                                </span>
-                                <div className="min-w-0">
-                                  <p className="text-sm font-semibold text-neutral-900 truncate">
-                                    {skill.name}
-                                  </p>
-                                  {skill.description && (
-                                    <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
-                                      {skill.description}
+                      <AnimatePresence mode="popLayout">
+                        {items.map((skill, idx) => {
+                          const SkillIcon = getSkillIcon(skill.icon);
+                          return (
+                            <motion.div
+                              layout="position"
+                              key={skill.id}
+                              initial={{ opacity: 0, y: 12 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -6 }}
+                              transition={{
+                                duration: 0.34,
+                                delay: Math.min(idx * 0.045, 0.36),
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              className="group rounded-2xl border border-[#e7e2d8] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
+                            >
+                              <div className="flex items-start justify-between gap-2.5">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#faf8f5] border border-[#e7e2d8] text-emerald-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 transition">
+                                    <SkillIcon className="w-4 h-4" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-900 max-w-full">
+                                      <span className="truncate">{skill.name}</span>
+                                      {skill.is_featured && (
+                                        <Sparkles
+                                          aria-label="Featured skill"
+                                          className="w-3 h-3 text-emerald-500 shrink-0"
+                                        />
+                                      )}
                                     </p>
-                                  )}
+                                    {skill.description && (
+                                      <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
+                                        {skill.description}
+                                      </p>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
 
-                              {skill.proficiency_level && (
-                                <span className="shrink-0 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 text-[10px] font-medium text-emerald-800">
-                                  {skill.proficiency_level}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
+                                {skill.proficiency_level && (
+                                  <span className="shrink-0 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 text-[10px] font-medium text-emerald-800">
+                                    {skill.proficiency_level}
+                                  </span>
+                                )}
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </AnimatePresence>
                     </div>
                   </div>
                 );

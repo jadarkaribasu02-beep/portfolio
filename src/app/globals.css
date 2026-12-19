@@ -89,24 +89,28 @@ body {
   }
 }
 
-@keyframes emeraldSnakeOrbit {
+@keyframes squircleSparkTravel {
   from {
-    transform: rotate(0deg);
+    stroke-dashoffset: 0;
   }
   to {
-    transform: rotate(360deg);
+    stroke-dashoffset: -1000;
   }
 }
 
-@keyframes emeraldSnakeLength {
+@keyframes borderSparkleTwinkle {
   0%,
   100% {
-    stroke-dasharray: 165 1130;
-    stroke-dashoffset: 0;
+    opacity: 0.12;
+    transform: scale(0.72) rotate(0deg);
   }
-  50% {
-    stroke-dasharray: 275 1020;
-    stroke-dashoffset: -38;
+  45% {
+    opacity: 0.92;
+    transform: scale(1.12) rotate(14deg);
+  }
+  70% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(22deg);
   }
 }
 
@@ -118,19 +122,34 @@ body {
   animation: editorialReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-snake-orbit {
-  animation: emeraldSnakeOrbit 3.6s linear infinite;
-  transform-origin: center;
+.animate-squircle-spark {
+  animation: squircleSparkTravel 7.5s linear infinite;
 }
 
-.animate-snake-arc {
-  animation: emeraldSnakeLength 2.8s ease-in-out infinite;
+.animate-border-sparkle {
+  animation: borderSparkleTwinkle 4.8s ease-in-out infinite;
+}
+
+.animate-border-sparkle-delayed {
+  animation: borderSparkleTwinkle 5.6s ease-in-out 2.1s infinite;
+}
+
+.animate-border-sparkle-slow {
+  animation: borderSparkleTwinkle 6.4s ease-in-out 1.1s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-reveal,
-  .animate-snake-orbit,
-  .animate-snake-arc {
+  .animate-squircle-spark,
+  .animate-border-sparkle,
+  .animate-border-sparkle-delayed,
+  .animate-border-sparkle-slow {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }

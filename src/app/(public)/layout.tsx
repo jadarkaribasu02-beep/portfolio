@@ -1,3 +1,4 @@
+import { DesktopCursorAccent } from "@/components/DesktopCursorAccent";
 import { PublicFooter } from "@/components/PublicFooter";
 import { PublicHeader } from "@/components/PublicHeader";
 import { getSiteProfile } from "@/lib/cms-data";
@@ -17,6 +18,7 @@ export default async function PublicLayout({
         ownerName={profile.owner_name}
         avatarUrl={profile.avatar_media?.public_url ?? null}
       />
+      <DesktopCursorAccent />
       <main className="flex-1">{children}</main>
       <PublicFooter profile={profile} />
     </div>

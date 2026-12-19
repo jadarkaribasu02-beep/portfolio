@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
+import { getSiteProfile } from "@/lib/cms-data";
 import { revalidatePortfolioPaths } from "@/lib/revalidate";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export async function GET() {
+  const auth = await requireAdminApi();
+  if (!auth.ok) return auth.response;
+
+  const profile = await getSiteProfile(true);
+  return NextResponse.json({ profile });
+}
 
 export async function PATCH(request: Request) {
   const auth = await requireAdminApi();

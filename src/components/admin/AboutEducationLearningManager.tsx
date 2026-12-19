@@ -17,12 +17,19 @@ import {
   User,
   X,
 } from "lucide-react";
-import type { AboutProfile, EducationEntry, LearningItem, LearningStatus } from "@/types/cms";
+import type {
+  AboutProfile,
+  EducationEntry,
+  LearningItem,
+  LearningStatus,
+  SiteProfile,
+} from "@/types/cms";
 
 interface AboutEducationLearningManagerProps {
   initialAbout: AboutProfile | null;
   initialEducation: EducationEntry[];
   initialLearning: LearningItem[];
+  initialProfile: SiteProfile;
   extensionTablesReady: boolean;
   missingTables: string[];
 }
@@ -38,10 +45,13 @@ export function AboutEducationLearningManager({
   initialAbout,
   initialEducation,
   initialLearning,
+  initialProfile,
   extensionTablesReady,
   missingTables,
 }: AboutEducationLearningManagerProps) {
-  const [activeTab, setActiveTab] = useState<"about" | "education" | "learning">("about");
+  const [activeTab, setActiveTab] = useState<"about" | "education" | "learning" | "profile">("about");
+  const [profileState, setProfileState] = useState<SiteProfile>(initialProfile);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
@@ -109,6 +119,48 @@ export function AboutEducationLearningManager({
 
   function handleDeleteInterest(idx: number) {
     setInterests((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner_name: profileState.owner_name,
+          headline: profileState.headline,
+          subheadline: profileState.subheadline,
+          bio: profileState.bio,
+          location: profileState.location,
+          email: profileState.email,
+          github_url: profileState.github_url,
+          linkedin_url: profileState.linkedin_url,
+          website_url: profileState.website_url,
+          availability_text: profileState.availability_text,
+          avatar_media_id: profileState.avatar_media_id,
+          resume_media_id: profileState.resume_media_id,
+        }),
+      });
+      const json = (await res.json()) as { profile?: SiteProfile; error?: string };
+      if (!res.ok || !json.profile) {
+        throw new Error(json.error ?? "Failed to update profile information.");
+      }
+      setProfileState((prev) => ({
+        ...prev,
+        ...json.profile,
+      }));
+      setFeedback({ type: "success", text: "Profile information updated on public portfolio." });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        text: error instanceof Error ? error.message : "Failed to update profile information.",
+      });
+    } finally {
+      setSavingProfile(false);
+    }
   }
 
   async function handleSaveAbout(e: React.FormEvent) {
@@ -444,7 +496,187 @@ export function AboutEducationLearningManager({
         >
           <BookOpen className="w-4 h-4" /> Current Learning ({learningList.length})
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("profile")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition ${
+            activeTab === "profile"
+              ? "bg-emerald-700 text-white shadow-xs"
+              : "bg-white border border-[#e7e2d8] text-neutral-700 hover:border-emerald-300"
+          }`}
+        >
+          <Sparkles className="w-4 h-4" /> Profile Information
+        </button>
       </div>
+
+      {/* TAB 0: PUBLIC HERO & PROFILE INFORMATION */}
+      {activeTab === "profile" && (
+        <form
+          onSubmit={handleSaveProfile}
+          className="rounded-2xl border border-[#e7e2d8] bg-white p-5 sm:p-6 space-y-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-neutral-900">
+                Public Profile Information
+              </h2>
+              <p className="text-xs text-neutral-500">
+                Update your portfolio name, hero headline, location, availability, and contact links persisted in Supabase.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 transition"
+            >
+              {savingProfile ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              Save Profile Info
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Display Name
+              </label>
+              <input
+                type="text"
+                required
+                value={profileState.owner_name}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, owner_name: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Location
+              </label>
+              <input
+                type="text"
+                value={profileState.location}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, location: e.target.value })
+                }
+                placeholder="Davanagere, Karnataka, India"
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-neutral-700 mb-1">
+              Hero Headline
+            </label>
+            <input
+              type="text"
+              value={profileState.headline}
+              onChange={(e) =>
+                setProfileState({ ...profileState, headline: e.target.value })
+              }
+              className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-neutral-700 mb-1">
+              Hero Subheadline
+            </label>
+            <textarea
+              rows={2}
+              value={profileState.subheadline}
+              onChange={(e) =>
+                setProfileState({ ...profileState, subheadline: e.target.value })
+              }
+              className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Availability Badge
+              </label>
+              <input
+                type="text"
+                value={profileState.availability_text}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, availability_text: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Contact Email
+              </label>
+              <input
+                type="email"
+                value={profileState.email}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, email: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                GitHub URL
+              </label>
+              <input
+                type="url"
+                value={profileState.github_url}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, github_url: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                LinkedIn URL
+              </label>
+              <input
+                type="url"
+                value={profileState.linkedin_url}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, linkedin_url: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Website URL
+              </label>
+              <input
+                type="url"
+                value={profileState.website_url}
+                onChange={(e) =>
+                  setProfileState({ ...profileState, website_url: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <p className="text-xs text-neutral-500">
+            Portrait &amp; resume file selections can be updated in{" "}
+            <a href="/admin/settings" className="font-semibold text-emerald-700 hover:underline">
+              Settings
+            </a>
+            ; existing photo/resume attachments are preserved automatically when saving here.
+          </p>
+        </form>
+      )}
 
       {/* TAB 1: ABOUT ME MANAGEMENT */}
       {activeTab === "about" && (

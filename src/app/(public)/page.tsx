@@ -11,6 +11,7 @@ import {
 import { AboutSection } from "@/components/AboutSection";
 import { ContactSection } from "@/components/ContactSection";
 import { HeroMotionAccent } from "@/components/HeroMotionAccent";
+import { HeroParticles } from "@/components/HeroParticles";
 import { HeroPortraitFrame } from "@/components/HeroPortraitFrame";
 import { PublicGalleryView } from "@/components/PublicGalleryView";
 import { SkillsSection } from "@/components/SkillsSection";
@@ -88,7 +89,8 @@ export default async function HomePage() {
         id="overview"
         className="scroll-mt-20 relative overflow-hidden border-b border-[#e7e2d8] bg-gradient-to-b from-white via-[#faf8f5] to-[#faf8f5]"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        <HeroParticles />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           <div className="lg:col-span-7 space-y-6">
             {profile.availability_text && (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/75 px-3.5 py-1 text-xs font-medium text-emerald-900">
@@ -145,7 +147,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Stationary Dynamic Hero Portrait Frame with Snake-Like Emerald Loading Ring */}
+          {/* Rounded-Square Dynamic Hero Portrait Frame with Emerald Border Spark */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <HeroPortraitFrame
               ownerName={profile.owner_name}

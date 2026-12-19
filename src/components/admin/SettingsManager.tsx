@@ -274,7 +274,7 @@ export function SettingsManager({
               }
               className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
             >
-              <option value="">Default studio illustration</option>
+              <option value="">Default portfolio portrait</option>
               {imageItems.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.title}

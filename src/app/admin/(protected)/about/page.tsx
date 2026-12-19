@@ -4,15 +4,17 @@ import {
   getAboutProfile,
   getEducationEntries,
   getLearningItems,
+  getSiteProfile,
 } from "@/lib/cms-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAboutPage() {
-  const [about, education, learning, status] = await Promise.all([
+  const [about, education, learning, profile, status] = await Promise.all([
     getAboutProfile({ includeUnpublished: true }),
     getEducationEntries({ includeUnpublished: true }),
     getLearningItems({ includeUnpublished: true }),
+    getSiteProfile(true),
     checkExtensionTablesReady(),
   ]);
 
@@ -21,6 +23,7 @@ export default async function AdminAboutPage() {
       initialAbout={about}
       initialEducation={education}
       initialLearning={learning}
+      initialProfile={profile}
       extensionTablesReady={status.ready}
       missingTables={status.missingTables}
     />
