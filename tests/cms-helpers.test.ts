@@ -27,3 +27,20 @@ test("formatSupabaseWriteError preserves regular database error messages and fal
   );
   assert.equal(formatSupabaseWriteError(null, "Fallback error"), "Fallback error");
 });
+
+test("formatSupabaseWriteError translates permission and schema-cache errors clearly", () => {
+  assert.match(
+    formatSupabaseWriteError(
+      { code: "42501", message: "permission denied for table skills" },
+      "Fallback error"
+    ),
+    /GRANT SELECT/
+  );
+  assert.match(
+    formatSupabaseWriteError(
+      { code: "PGRST204", message: "Could not find column in schema cache" },
+      "Fallback error"
+    ),
+    /NOTIFY pgrst/
+  );
+});

@@ -14,6 +14,7 @@ import { HeroMotionAccent } from "@/components/HeroMotionAccent";
 import { HeroParticles } from "@/components/HeroParticles";
 import { HeroPortraitFrame } from "@/components/HeroPortraitFrame";
 import { PublicGalleryView } from "@/components/PublicGalleryView";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { SkillsSection } from "@/components/SkillsSection";
 import {
   getAboutProfile,
@@ -174,6 +175,7 @@ export default async function HomePage() {
         id="projects"
         className="scroll-mt-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
       >
+        <RevealOnScroll className="space-y-6">
         <div className="flex items-end justify-between gap-4">
           <div>
             <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
@@ -299,6 +301,7 @@ export default async function HomePage() {
             ))}
           </div>
         )}
+        </RevealOnScroll>
       </section>
 
       {/* Visual Moments Masonry Preview */}
@@ -306,6 +309,7 @@ export default async function HomePage() {
         id="gallery"
         className="scroll-mt-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
       >
+        <RevealOnScroll className="space-y-6" delay={0.04}>
         <div className="flex items-end justify-between gap-4">
           <div>
             <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
@@ -332,6 +336,7 @@ export default async function HomePage() {
         </div>
 
         <PublicGalleryView items={featuredMedia} categories={categories} hideAlbumFilter />
+        </RevealOnScroll>
       </section>
 
       {/* Contact Section */}

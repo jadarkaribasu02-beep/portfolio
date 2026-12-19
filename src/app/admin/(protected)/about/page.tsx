@@ -26,6 +26,7 @@ export default async function AdminAboutPage() {
       initialProfile={profile}
       extensionTablesReady={status.ready}
       missingTables={status.missingTables}
+      setupReason={status.reason}
     />
   );
 }

@@ -43,8 +43,8 @@ export function HeroParticles() {
         y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.24,
         vy: (Math.random() - 0.5) * 0.2,
-        radius: 1.2 + Math.random() * 1.4,
-        alpha: 0.16 + Math.random() * 0.2,
+        radius: 1.0 + Math.random() * 1.15,
+        alpha: 0.12 + Math.random() * 0.14,
         tone: tones[idx % tones.length],
       }));
     };

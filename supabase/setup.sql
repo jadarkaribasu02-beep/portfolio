@@ -730,6 +730,22 @@ CREATE TRIGGER trg_learning_items_updated_at
   BEFORE UPDATE ON public.learning_items
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
+GRANT SELECT ON TABLE
+  public.about_profile,
+  public.education_entries,
+  public.skill_categories,
+  public.skills,
+  public.learning_items
+TO anon, authenticated;
+
+GRANT INSERT, UPDATE, DELETE ON TABLE
+  public.about_profile,
+  public.education_entries,
+  public.skill_categories,
+  public.skills,
+  public.learning_items
+TO authenticated;
+
 ALTER TABLE public.about_profile ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.education_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skill_categories ENABLE ROW LEVEL SECURITY;
@@ -916,3 +932,5 @@ SELECT
   true,
   2
 WHERE NOT EXISTS (SELECT 1 FROM public.learning_items WHERE title = 'Full-Stack Next.js & Supabase');
+
+NOTIFY pgrst, 'reload schema';

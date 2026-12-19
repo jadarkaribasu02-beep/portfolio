@@ -215,7 +215,11 @@ export function PublicGalleryView({
                     loading="lazy"
                     width={item.width ?? undefined}
                     height={item.height ?? undefined}
-                    className="w-full h-auto block object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                    className="w-full h-auto block object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-[1.03]"
+                    onLoad={(e) => {
+                      e.currentTarget.classList.remove("opacity-0");
+                      e.currentTarget.classList.add("opacity-100");
+                    }}
                   />
                 </div>
               ) : item.media_type === "video" ? (

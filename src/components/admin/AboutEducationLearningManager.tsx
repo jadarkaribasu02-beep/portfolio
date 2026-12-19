@@ -32,6 +32,7 @@ interface AboutEducationLearningManagerProps {
   initialProfile: SiteProfile;
   extensionTablesReady: boolean;
   missingTables: string[];
+  setupReason?: "env_missing" | "tables_missing" | null;
 }
 
 const LEARNING_STATUS_LABELS: Record<LearningStatus, string> = {
@@ -48,6 +49,7 @@ export function AboutEducationLearningManager({
   initialProfile,
   extensionTablesReady,
   missingTables,
+  setupReason,
 }: AboutEducationLearningManagerProps) {
   const [activeTab, setActiveTab] = useState<"about" | "education" | "learning" | "profile">("about");
   const [profileState, setProfileState] = useState<SiteProfile>(initialProfile);
@@ -426,16 +428,34 @@ export function AboutEducationLearningManager({
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
           <p className="font-semibold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-            Database Migration Required
+            {setupReason === "env_missing"
+              ? "Supabase Connection Required"
+              : "Database Migration Required"}
           </p>
-          <p>
-            Run{" "}
-            <code className="font-mono-meta bg-white/80 px-1.5 py-0.5 rounded">
-              supabase/migrations/002_portfolio_cms_extensions.sql
-            </code>{" "}
-            in your Supabase SQL Editor to activate persistent storage for:{" "}
-            <span className="font-mono-meta">{missingTables.join(", ")}</span>.
-          </p>
+          {setupReason === "env_missing" ? (
+            <p>
+              Set your real{" "}
+              <code className="font-mono-meta bg-white/80 px-1.5 py-0.5 rounded">
+                NEXT_PUBLIC_SUPABASE_URL
+              </code>{" "}
+              and{" "}
+              <code className="font-mono-meta bg-white/80 px-1.5 py-0.5 rounded">
+                NEXT_PUBLIC_SUPABASE_ANON_KEY
+              </code>{" "}
+              values in{" "}
+              <code className="font-mono-meta bg-white/80 px-1.5 py-0.5 rounded">.env.local</code>{" "}
+              and restart the server.
+            </p>
+          ) : (
+            <p>
+              Run{" "}
+              <code className="font-mono-meta bg-white/80 px-1.5 py-0.5 rounded">
+                supabase/migrations/002_portfolio_cms_extensions.sql
+              </code>{" "}
+              in your Supabase SQL Editor to activate persistent storage for:{" "}
+              <span className="font-mono-meta">{missingTables.join(", ")}</span>.
+            </p>
+          )}
         </div>
       )}
 

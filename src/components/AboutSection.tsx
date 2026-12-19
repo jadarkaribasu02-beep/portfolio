@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   BookOpen,
   Compass,
@@ -41,6 +41,7 @@ export function AboutSection({
         about.interests.length > 0)
   );
   const hasAnyData = hasAboutContent || education.length > 0 || learningItems.length > 0;
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section
@@ -48,10 +49,10 @@ export function AboutSection({
       className="scroll-mt-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
     >
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
         {/* Section Title */}

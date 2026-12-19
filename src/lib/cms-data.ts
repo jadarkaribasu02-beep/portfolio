@@ -495,8 +495,9 @@ export async function getLearningItems(options?: {
 export async function checkExtensionTablesReady(): Promise<{
   ready: boolean;
   missingTables: string[];
+  reason: "env_missing" | "tables_missing" | null;
 }> {
-  const client = await getReadableClient(true);
+  const { configured } = getSupabasePublicConfig();
   const tables = [
     "about_profile",
     "education_entries",
@@ -505,8 +506,13 @@ export async function checkExtensionTablesReady(): Promise<{
     "learning_items",
   ] as const;
 
+  if (!configured) {
+    return { ready: false, missingTables: [...tables], reason: "env_missing" };
+  }
+
+  const client = await getReadableClient(true);
   if (!client) {
-    return { ready: false, missingTables: [...tables] };
+    return { ready: false, missingTables: [...tables], reason: "env_missing" };
   }
 
   const missing: string[] = [];
@@ -517,5 +523,9 @@ export async function checkExtensionTablesReady(): Promise<{
     })
   );
 
-  return { ready: missing.length === 0, missingTables: missing };
+  return {
+    ready: missing.length === 0,
+    missingTables: missing,
+    reason: missing.length === 0 ? null : "tables_missing",
+  };
 }

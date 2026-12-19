@@ -181,7 +181,7 @@ export function HeroPortraitFrame({
               <img
                 src={resolvedSrc}
                 alt={`${ownerName} portrait`}
-                className="h-full w-full object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                className="h-full w-full object-cover object-[center_20%] transition-all duration-700 ease-out group-hover:scale-[1.02]"
                 onError={() => setImageFailed(true)}
               />
             ) : (

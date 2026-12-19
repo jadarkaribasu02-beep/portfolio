@@ -20,6 +20,7 @@ export default async function AdminSkillsPage() {
       initialSkills={skills}
       extensionTablesReady={status.ready}
       missingTables={status.missingTables}
+      setupReason={status.reason}
     />
   );
 }

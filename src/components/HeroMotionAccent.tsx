@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowDown, FileDown } from "lucide-react";
+import { scrollToSectionElement } from "@/components/SmoothScrollProvider";
 
 interface HeroMotionAccentProps {
   resumeUrl?: string | null;
@@ -12,7 +13,7 @@ export function HeroMotionAccent({ resumeUrl }: HeroMotionAccentProps) {
     const target = document.getElementById("about");
     if (target) {
       e.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToSectionElement(target);
       window.history.replaceState(null, "", "/#about");
     }
   }

@@ -11,6 +11,7 @@ import {
   useScroll,
 } from "framer-motion";
 import { Award, FolderKanban, Images, Lock, Mail, Menu, Sparkles, User, Wrench, X } from "lucide-react";
+import { scrollToSectionElement } from "@/components/SmoothScrollProvider";
 
 interface NavItem {
   href: string;
@@ -58,8 +59,16 @@ export function PublicHeader({
     if (pathname !== "/") return;
 
     const sectionIds = ["overview", "about", "skills", "projects", "gallery", "contact"];
+    let lockUntil = 0;
+
+    const onAnchorNavigate = () => {
+      lockUntil = Date.now() + 900;
+    };
+    window.addEventListener("portfolio:nav-scroll", onAnchorNavigate);
 
     const updateActiveFromScroll = () => {
+      if (Date.now() < lockUntil) return;
+
       const scrollPos = window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
       const winHeight = window.innerHeight;
@@ -75,7 +84,7 @@ export function PublicHeader({
         return;
       }
 
-      const offset = 130;
+      const offset = 150;
       let current = available[0].id;
       for (const item of available) {
         const rect = item.el.getBoundingClientRect();
@@ -88,7 +97,10 @@ export function PublicHeader({
 
     updateActiveFromScroll();
     window.addEventListener("scroll", updateActiveFromScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateActiveFromScroll);
+    return () => {
+      window.removeEventListener("portfolio:nav-scroll", onAnchorNavigate);
+      window.removeEventListener("scroll", updateActiveFromScroll);
+    };
   }, [pathname]);
 
   function isNavItemActive(item: NavItem): boolean {
@@ -114,7 +126,8 @@ export function PublicHeader({
       if (target) {
         e.preventDefault();
         setActiveSection(item.sectionId);
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.dispatchEvent(new CustomEvent("portfolio:nav-scroll"));
+        scrollToSectionElement(target);
         const nextUrl = item.sectionId === "overview" ? "/" : `/#${item.sectionId}`;
         window.history.replaceState(null, "", nextUrl);
       }

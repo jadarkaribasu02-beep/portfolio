@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { getSkillIcon } from "@/lib/icon-registry";
 import type { SkillCategory, SkillItem } from "@/types/cms";
@@ -13,6 +13,7 @@ interface SkillsSectionProps {
 
 export function SkillsSection({ categories, skills }: SkillsSectionProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
+  const prefersReducedMotion = useReducedMotion();
 
   const visibleCategories = useMemo(() => {
     const groups: Array<{ category: SkillCategory; items: SkillItem[] }> = [];
@@ -58,10 +59,10 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
       className="scroll-mt-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
     >
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
         {/* Header & Category Filter */}

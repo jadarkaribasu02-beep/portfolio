@@ -1,7 +1,33 @@
 -- ============================================================================
 -- Migration 002: Dynamic About Me, Education, Skills & Current Learning CMS
 -- Non-destructive & idempotent: preserves all existing tables and data.
+-- Safe to run standalone even if public.set_updated_at() or private.is_admin()
+-- were not refreshed yet.
 -- ============================================================================
+
+-- Ensure helper prerequisites exist if this migration is run standalone
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+-- Guard: fail loudly with a clear message if base schema (admin_users / private.is_admin) is missing
+DO $$
+BEGIN
+  IF to_regclass('public.admin_users') IS NULL OR to_regprocedure('private.is_admin()') IS NULL THEN
+    RAISE EXCEPTION 'Run supabase/setup.sql (or 001_initial_schema.sql) first before running 002_portfolio_cms_extensions.sql — public.admin_users and private.is_admin() are required for admin RLS policies.';
+  END IF;
+END $$;
 
 -- ----------------------------------------------------------------------------
 -- 1. About Me Singleton Profile (Personal Intro, Interests, Goals, Focus)
@@ -128,8 +154,26 @@ CREATE TRIGGER trg_learning_items_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- ----------------------------------------------------------------------------
--- 6. Row Level Security (RLS)
+-- 6. Explicit Data API Grants & Row Level Security (RLS)
+--    Explicit grants ensure tables are exposed to PostgREST even on projects
+--    with default Data API table grants disabled.
 -- ----------------------------------------------------------------------------
+GRANT SELECT ON TABLE
+  public.about_profile,
+  public.education_entries,
+  public.skill_categories,
+  public.skills,
+  public.learning_items
+TO anon, authenticated;
+
+GRANT INSERT, UPDATE, DELETE ON TABLE
+  public.about_profile,
+  public.education_entries,
+  public.skill_categories,
+  public.skills,
+  public.learning_items
+TO authenticated;
+
 ALTER TABLE public.about_profile ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.education_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skill_categories ENABLE ROW LEVEL SECURITY;
@@ -397,3 +441,6 @@ SELECT
 WHERE NOT EXISTS (
   SELECT 1 FROM public.learning_items WHERE title = 'Full-Stack Next.js & Supabase'
 );
+
+-- Refresh PostgREST schema cache immediately so API & Admin detect new tables
+NOTIFY pgrst, 'reload schema';
