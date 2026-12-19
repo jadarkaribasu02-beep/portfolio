@@ -1,26 +1,14 @@
 import { PublicGalleryView } from "@/components/PublicGalleryView";
-import { getAlbums, getCategories, getMediaItems } from "@/lib/cms-data";
+import { getAlbums, getCategories, getCertificateMediaItems } from "@/lib/cms-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function AchievementsPage() {
-  const [items, categories, albums] = await Promise.all([
-    getMediaItems({ includeUnpublished: false }),
+  const [achievementItems, categories, albums] = await Promise.all([
+    getCertificateMediaItems(),
     getCategories(false),
     getAlbums({ includeUnpublished: false }),
   ]);
-
-  const achievementItems = items.filter(
-    (item) =>
-      item.media_type === "document" ||
-      item.category?.slug === "certificates" ||
-      item.category?.slug === "presentations" ||
-      item.tags.some((t) =>
-        ["certificate", "award", "documentation", "resume", "winner"].includes(
-          t.toLowerCase()
-        )
-      )
-  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-8">

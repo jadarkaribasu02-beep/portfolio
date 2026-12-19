@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { STORAGE_BUCKET } from "@/lib/env";
+import { normalizeMediaSection } from "@/lib/media-sections";
 import { revalidatePortfolioPaths } from "@/lib/revalidate";
+import { formatSupabaseWriteError } from "@/lib/supabase-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { MediaSectionAssignment } from "@/types/cms";
 
 export async function POST(request: Request) {
   const auth = await requireAdminApi();
@@ -15,8 +18,16 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as {
-      action: "publish" | "unpublish" | "assign_album" | "assign_category" | "delete";
+      action:
+        | "publish"
+        | "unpublish"
+        | "draft"
+        | "assign_section"
+        | "assign_album"
+        | "assign_category"
+        | "delete";
       mediaIds: string[];
+      section?: MediaSectionAssignment;
       albumId?: string;
       categoryId?: string | null;
     };
@@ -28,12 +39,41 @@ export async function POST(request: Request) {
 
     switch (body.action) {
       case "publish":
-      case "unpublish": {
+      case "unpublish":
+      case "draft": {
+        const nextStatus =
+          body.action === "publish"
+            ? "published"
+            : body.action === "draft"
+              ? "draft"
+              : "unpublished";
         const { error } = await supabase
           .from("media_items")
-          .update({ is_published: body.action === "publish" })
+          .update({
+            visibility_status: nextStatus,
+            is_published: nextStatus === "published",
+          })
           .in("id", ids);
-        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        if (error) {
+          return NextResponse.json(
+            { error: formatSupabaseWriteError(error, "Bulk status update failed.") },
+            { status: 400 }
+          );
+        }
+        break;
+      }
+      case "assign_section": {
+        const section = normalizeMediaSection(body.section);
+        const { error } = await supabase
+          .from("media_items")
+          .update({ assigned_section: section })
+          .in("id", ids);
+        if (error) {
+          return NextResponse.json(
+            { error: formatSupabaseWriteError(error, "Bulk section assignment failed.") },
+            { status: 400 }
+          );
+        }
         break;
       }
       case "assign_album": {

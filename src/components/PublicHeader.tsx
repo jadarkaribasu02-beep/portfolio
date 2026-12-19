@@ -10,14 +10,15 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "framer-motion";
-import { Award, FolderKanban, Heart, Images, Lock, Mail, Menu, Sparkles, User, Wrench, X } from "lucide-react";
+import { Award, FolderKanban, Heart, Lock, Mail, Menu, Sparkles, User, Wrench, X } from "lucide-react";
+import { InstagramIcon } from "@/components/InstagramIcon";
 import { scrollToSectionElement } from "@/components/SmoothScrollProvider";
 
 interface NavItem {
   href: string;
   label: string;
   sectionId: string | null;
-  icon: typeof Sparkles;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_LINKS: NavItem[] = [
@@ -25,8 +26,8 @@ const NAV_LINKS: NavItem[] = [
   { href: "/#about", label: "About", sectionId: "about", icon: User },
   { href: "/#skills", label: "Skills", sectionId: "skills", icon: Wrench },
   { href: "/projects", label: "Projects", sectionId: "projects", icon: FolderKanban },
-  { href: "/gallery", label: "Gallery", sectionId: "gallery", icon: Images },
   { href: "/#things-i-love", label: "Interests", sectionId: "things-i-love", icon: Heart },
+  { href: "/#blur", label: "Blur", sectionId: "blur", icon: InstagramIcon },
   { href: "/#contact", label: "Contact", sectionId: "contact", icon: Mail },
   { href: "/achievements", label: "Certificates", sectionId: null, icon: Award },
 ];
@@ -64,8 +65,8 @@ export function PublicHeader({
       "about",
       "skills",
       "projects",
-      "gallery",
       "things-i-love",
+      "blur",
       "contact",
     ];
     let lockUntil = 0;
@@ -219,7 +220,11 @@ export function PublicHeader({
                         className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-300"
                       />
                     )}
-                    <item.icon className="relative z-10 hidden lg:inline-block w-3 h-3" />
+                    <item.icon
+                      className={`relative z-10 w-3.5 h-3.5 ${
+                        item.sectionId === "blur" ? "inline-block" : "hidden lg:inline-block"
+                      }`}
+                    />
                     <span className="relative z-10">{item.label}</span>
                   </Link>
                 );

@@ -6,9 +6,14 @@ export function formatSupabaseWriteError(
   const code = error.code ?? "";
   const msg = error.message ?? fallbackMessage;
   const migrationFile =
-    msg.includes("personal_interests") || msg.includes("spotify_playlist_settings")
-      ? "supabase/migrations/003_things_i_love.sql"
-      : "supabase/migrations/002_portfolio_cms_extensions.sql";
+    msg.includes("blur_reels") ||
+    msg.includes("instagram_connections") ||
+    msg.includes("assigned_section") ||
+    msg.includes("visibility_status")
+      ? "supabase/migrations/004_blur_reels_and_media_sections.sql"
+      : msg.includes("personal_interests") || msg.includes("spotify_playlist_settings")
+        ? "supabase/migrations/003_things_i_love.sql"
+        : "supabase/migrations/002_portfolio_cms_extensions.sql";
 
   if (
     code === "42P01" ||

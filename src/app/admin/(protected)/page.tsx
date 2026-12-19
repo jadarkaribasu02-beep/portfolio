@@ -13,8 +13,10 @@ import {
   UploadCloud,
   UserCheck,
 } from "lucide-react";
+import { InstagramIcon } from "@/components/InstagramIcon";
 import {
   getAlbums,
+  getBlurReels,
   getEducationEntries,
   getLearningItems,
   getMediaItems,
@@ -27,15 +29,17 @@ import { formatFileSize } from "@/lib/media-utils";
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const [media, albums, projects, skills, education, learning, interests] = await Promise.all([
-    getMediaItems({ includeUnpublished: true }),
-    getAlbums({ includeUnpublished: true }),
-    getProjects({ includeUnpublished: true }),
-    getSkills({ includeUnpublished: true }),
-    getEducationEntries({ includeUnpublished: true }),
-    getLearningItems({ includeUnpublished: true }),
-    getPersonalInterests({ includeUnpublished: true }),
-  ]);
+  const [media, albums, projects, skills, education, learning, interests, blurReels] =
+    await Promise.all([
+      getMediaItems({ includeUnpublished: true }),
+      getAlbums({ includeUnpublished: true }),
+      getProjects({ includeUnpublished: true }),
+      getSkills({ includeUnpublished: true }),
+      getEducationEntries({ includeUnpublished: true }),
+      getLearningItems({ includeUnpublished: true }),
+      getPersonalInterests({ includeUnpublished: true }),
+      getBlurReels({ includeUnselected: true }),
+    ]);
 
   const totalBytes = media.reduce((sum, item) => sum + (item.file_size || 0), 0);
   const publishedMediaCount = media.filter((m) => m.is_published).length;
@@ -164,6 +168,20 @@ export default async function AdminOverviewPage() {
           </h2>
           <p className="mt-1 text-xs text-neutral-600">
             {interests.length} personal picks &amp; Spotify playlist &ldquo;Blur&rdquo; — manage artwork, ratings, and links.
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/blur"
+          className="group rounded-2xl border border-[#e7e2d8] bg-white p-5 hover:border-emerald-400 transition"
+        >
+          <InstagramIcon className="w-6 h-6 text-emerald-700 mb-3" />
+          <h2 className="text-base font-semibold text-neutral-900 flex items-center justify-between">
+            Blur — Instagram Reels
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition" />
+          </h2>
+          <p className="mt-1 text-xs text-neutral-600">
+            {blurReels.filter((r) => r.is_selected).length} / 15 selected Reels — sync via Meta API or add Reels manually.
           </p>
         </Link>
 

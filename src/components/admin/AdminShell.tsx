@@ -17,6 +17,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import { InstagramIcon } from "@/components/InstagramIcon";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const ADMIN_LINKS = [
@@ -24,6 +25,7 @@ const ADMIN_LINKS = [
   { href: "/admin/about", label: "About & Learning", icon: UserCheck },
   { href: "/admin/skills", label: "Skills & Categories", icon: Sparkles },
   { href: "/admin/interests", label: "Things I Love", icon: Heart },
+  { href: "/admin/blur", label: "Blur Reels", icon: InstagramIcon },
   { href: "/admin/media", label: "Media Library", icon: Images },
   { href: "/admin/albums", label: "Albums", icon: Camera },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },

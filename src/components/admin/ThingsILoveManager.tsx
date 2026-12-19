@@ -160,6 +160,8 @@ export function ThingsILoveManager({
         height: uploaded.height,
         duration_seconds: uploaded.durationSeconds,
         is_published: true,
+        visibility_status: "published",
+        assigned_section: "things_i_love",
         is_featured: false,
       }),
     });

@@ -1,5 +1,16 @@
 export type MediaType = "image" | "video" | "document";
 
+export type MediaVisibilityStatus = "draft" | "published" | "unpublished";
+
+export type MediaSectionAssignment =
+  | "none"
+  | "gallery"
+  | "projects"
+  | "things_i_love"
+  | "certificates"
+  | "albums"
+  | "profile";
+
 export type ProjectMediaRole =
   | "cover"
   | "screenshot"
@@ -43,6 +54,9 @@ export interface MediaItem {
   tags: string[];
   captured_at: string | null;
   is_published: boolean;
+  visibility_status?: MediaVisibilityStatus;
+  assigned_section?: MediaSectionAssignment;
+  assigned_entity_id?: string | null;
   is_featured: boolean;
   sort_order: number;
   uploaded_by: string | null;
@@ -251,4 +265,39 @@ export interface PersonalInterestItem {
   created_at: string;
   updated_at: string;
   cover_media?: MediaItem | null;
+}
+
+export type BlurReelSource = "instagram_api" | "manual";
+
+export interface BlurReel {
+  id: string;
+  instagram_media_id: string | null;
+  reel_url: string;
+  thumbnail_url: string;
+  caption: string;
+  media_type: string;
+  source: BlurReelSource;
+  posted_at: string | null;
+  fetched_at: string;
+  is_selected: boolean;
+  is_published: boolean;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InstagramConnectionSummary {
+  connected: boolean;
+  ig_username: string;
+  account_type: string;
+  token_expires_at: string | null;
+  last_synced_at: string | null;
+  last_sync_status: "never" | "success" | "error";
+  last_sync_error: string;
+  has_more_pages: boolean;
+  oauth_configured: boolean;
+  direct_token_configured: boolean;
+  cron_configured: boolean;
+  service_role_configured: boolean;
+  redirect_uri: string;
 }

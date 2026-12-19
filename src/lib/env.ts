@@ -83,4 +83,32 @@ export function getSafeEnvDiagnostics() {
   };
 }
 
+export function getInstagramConfig() {
+  const appId = normalizeEnvValue(process.env.INSTAGRAM_APP_ID);
+  const appSecret = normalizeEnvValue(process.env.INSTAGRAM_APP_SECRET);
+  const directAccessToken = normalizeEnvValue(process.env.INSTAGRAM_ACCESS_TOKEN);
+  const cronSecret = normalizeEnvValue(process.env.CRON_SECRET);
+  const siteUrl = normalizeEnvValue(
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL
+  ).replace(/\/$/, "");
+  const explicitRedirect = normalizeEnvValue(process.env.INSTAGRAM_REDIRECT_URI);
+  const redirectUri =
+    explicitRedirect ||
+    (siteUrl ? `${siteUrl}/api/admin/blur/oauth/callback` : "http://localhost:3000/api/admin/blur/oauth/callback");
+  const encryptionKey = normalizeEnvValue(process.env.INSTAGRAM_TOKEN_ENCRYPTION_KEY);
+
+  return {
+    appId,
+    appSecret,
+    directAccessToken,
+    cronSecret,
+    redirectUri,
+    encryptionKey,
+    oauthConfigured: Boolean(appId && appSecret),
+    directTokenConfigured: Boolean(directAccessToken),
+    cronConfigured: Boolean(cronSecret),
+    apiVersion: normalizeEnvValue(process.env.INSTAGRAM_API_VERSION) || "v22.0",
+  };
+}
+
 export const STORAGE_BUCKET = "portfolio-media";

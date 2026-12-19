@@ -2,6 +2,9 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
   CheckSquare,
   Edit3,
   Eye,
@@ -19,13 +22,21 @@ import {
 } from "lucide-react";
 import { MediaLightbox } from "@/components/MediaLightbox";
 import { MediaUploader } from "@/components/admin/MediaUploader";
+import {
+  getMediaSectionMeta,
+  getMediaVisibilityMeta,
+  MEDIA_SECTION_OPTIONS,
+  MEDIA_VISIBILITY_OPTIONS,
+} from "@/lib/media-sections";
 import { formatDuration, formatFileSize, parseTagsInput } from "@/lib/media-utils";
 import { uploadMediaAssetToStorage } from "@/lib/storage-upload";
 import type {
   AlbumWithDetails,
   MediaCategory,
   MediaItemEnriched,
+  MediaSectionAssignment,
   MediaType,
+  MediaVisibilityStatus,
   ProjectWithDetails,
 } from "@/types/cms";
 
@@ -34,6 +45,8 @@ interface MediaLibraryManagerProps {
   categories: MediaCategory[];
   initialAlbums: AlbumWithDetails[];
   projects: ProjectWithDetails[];
+  sectionMigrationReady?: boolean;
+  sectionMigrationReason?: "env_missing" | "migration_missing" | null;
 }
 
 export function MediaLibraryManager({
@@ -41,6 +54,8 @@ export function MediaLibraryManager({
   categories,
   initialAlbums,
   projects,
+  sectionMigrationReady = true,
+  sectionMigrationReason = null,
 }: MediaLibraryManagerProps) {
   const [items, setItems] = useState<MediaItemEnriched[]>(initialItems);
   const [albums, setAlbums] = useState<AlbumWithDetails[]>(initialAlbums);
@@ -51,12 +66,15 @@ export function MediaLibraryManager({
   const [typeFilter, setTypeFilter] = useState<"all" | MediaType>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [albumFilter, setAlbumFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [sectionFilter, setSectionFilter] = useState<"all" | MediaSectionAssignment>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | MediaVisibilityStatus>("all");
 
   // Selection for bulk operations
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkAlbumId, setBulkAlbumId] = useState<string>("");
+  const [bulkSection, setBulkSection] = useState<MediaSectionAssignment>("gallery");
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [reorderingId, setReorderingId] = useState<string | null>(null);
 
   // Lightbox
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -69,7 +87,9 @@ export function MediaLibraryManager({
   const [editCategoryId, setEditCategoryId] = useState("");
   const [editTagsInput, setEditTagsInput] = useState("");
   const [editCapturedAt, setEditCapturedAt] = useState("");
-  const [editPublished, setEditPublished] = useState(true);
+  const [editVisibility, setEditVisibility] = useState<MediaVisibilityStatus>("draft");
+  const [editSection, setEditSection] = useState<MediaSectionAssignment>("none");
+  const [editSortOrder, setEditSortOrder] = useState(0);
   const [editFeatured, setEditFeatured] = useState(false);
   const [editAlbumIds, setEditAlbumIds] = useState<string[]>([]);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -85,17 +105,23 @@ export function MediaLibraryManager({
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
+      const effectiveStatus: MediaVisibilityStatus =
+        item.visibility_status ?? (item.is_published ? "published" : "draft");
+      const effectiveSection: MediaSectionAssignment = item.assigned_section ?? "none";
+
       if (typeFilter !== "all" && item.media_type !== typeFilter) return false;
       if (categoryFilter !== "all" && item.category_id !== categoryFilter) return false;
       if (albumFilter !== "all" && !item.albums.some((a) => a.id === albumFilter)) return false;
-      if (statusFilter === "published" && !item.is_published) return false;
-      if (statusFilter === "draft" && item.is_published) return false;
+      if (sectionFilter !== "all" && effectiveSection !== sectionFilter) return false;
+      if (statusFilter !== "all" && effectiveStatus !== statusFilter) return false;
       if (q) {
         const hay = [
           item.title,
           item.caption,
           item.description,
           item.file_name,
+          effectiveSection,
+          effectiveStatus,
           ...item.tags,
           ...item.albums.map((a) => a.title),
         ]
@@ -105,7 +131,7 @@ export function MediaLibraryManager({
       }
       return true;
     });
-  }, [items, search, typeFilter, categoryFilter, albumFilter, statusFilter]);
+  }, [items, search, typeFilter, categoryFilter, albumFilter, sectionFilter, statusFilter]);
 
   function openEditModal(item: MediaItemEnriched) {
     setEditingItem(item);
@@ -115,7 +141,9 @@ export function MediaLibraryManager({
     setEditCategoryId(item.category_id ?? "");
     setEditTagsInput(item.tags.join(", "));
     setEditCapturedAt(item.captured_at ? item.captured_at.slice(0, 10) : "");
-    setEditPublished(item.is_published);
+    setEditVisibility(item.visibility_status ?? (item.is_published ? "published" : "draft"));
+    setEditSection(item.assigned_section ?? "none");
+    setEditSortOrder(item.sort_order ?? 0);
     setEditFeatured(item.is_featured);
     setEditAlbumIds(item.albums.map((a) => a.id));
   }
@@ -127,20 +155,80 @@ export function MediaLibraryManager({
   }
 
   async function toggleQuickPublish(item: MediaItemEnriched) {
-    const nextState = !item.is_published;
+    const currentStatus: MediaVisibilityStatus =
+      item.visibility_status ?? (item.is_published ? "published" : "draft");
+    const nextStatus: MediaVisibilityStatus =
+      currentStatus === "published" ? "unpublished" : "published";
+    const nextPub = nextStatus === "published";
+
     setItems((prev) =>
-      prev.map((m) => (m.id === item.id ? { ...m, is_published: nextState } : m))
+      prev.map((m) =>
+        m.id === item.id
+          ? { ...m, is_published: nextPub, visibility_status: nextStatus }
+          : m
+      )
     );
     const res = await fetch(`/api/admin/media/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_published: nextState }),
+      body: JSON.stringify({ is_published: nextPub, visibility_status: nextStatus }),
     });
     if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
       setItems((prev) =>
-        prev.map((m) => (m.id === item.id ? { ...m, is_published: item.is_published } : m))
+        prev.map((m) =>
+          m.id === item.id
+            ? { ...m, is_published: item.is_published, visibility_status: currentStatus }
+            : m
+        )
       );
-      setFeedback({ type: "error", text: "Failed to update publish status." });
+      setFeedback({ type: "error", text: json.error || "Failed to update visibility status." });
+    }
+  }
+
+  async function handleReorderMedia(visibleIdx: number, delta: -1 | 1) {
+    const reorderDisabled =
+      Boolean(search.trim()) ||
+      typeFilter !== "all" ||
+      categoryFilter !== "all" ||
+      albumFilter !== "all" ||
+      statusFilter !== "all";
+    if (reorderDisabled) return;
+
+    const current = filteredItems[visibleIdx];
+    const neighbor = filteredItems[visibleIdx + delta];
+    if (!current || !neighbor) return;
+
+    const prevItems = items;
+    const nextItems = [...items];
+    const idxA = nextItems.findIndex((m) => m.id === current.id);
+    const idxB = nextItems.findIndex((m) => m.id === neighbor.id);
+    if (idxA === -1 || idxB === -1) return;
+
+    [nextItems[idxA], nextItems[idxB]] = [nextItems[idxB], nextItems[idxA]];
+    const indexed = nextItems.map((m, i) => ({ ...m, sort_order: i }));
+
+    setReorderingId(current.id);
+    setItems(indexed);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/admin/media/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderedIds: indexed.map((m) => m.id) }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Failed to save media order.");
+      setFeedback({ type: "success", text: "Media display order updated." });
+    } catch (err) {
+      setItems(prevItems);
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to reorder media.",
+      });
+    } finally {
+      setReorderingId(null);
     }
   }
 
@@ -160,7 +248,10 @@ export function MediaLibraryManager({
           category_id: editCategoryId || null,
           tags,
           captured_at: editCapturedAt ? new Date(editCapturedAt).toISOString() : null,
-          is_published: editPublished,
+          is_published: editVisibility === "published",
+          visibility_status: editVisibility,
+          assigned_section: editSection,
+          sort_order: editSortOrder,
           is_featured: editFeatured,
           album_ids: editAlbumIds,
         }),
@@ -261,7 +352,7 @@ export function MediaLibraryManager({
   }
 
   async function runBulkAction(
-    action: "publish" | "unpublish" | "assign_album" | "delete"
+    action: "publish" | "unpublish" | "draft" | "assign_section" | "assign_album" | "delete"
   ) {
     if (selectedIds.length === 0) return;
     if (action === "assign_album" && !bulkAlbumId) return;
@@ -280,16 +371,28 @@ export function MediaLibraryManager({
         body: JSON.stringify({
           action,
           mediaIds: selectedIds,
+          section: action === "assign_section" ? bulkSection : undefined,
           albumId: bulkAlbumId || undefined,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Bulk action failed");
 
-      if (action === "publish" || action === "unpublish") {
-        const pub = action === "publish";
+      if (action === "publish" || action === "unpublish" || action === "draft") {
+        const nextStatus: MediaVisibilityStatus =
+          action === "publish" ? "published" : action === "draft" ? "draft" : "unpublished";
         setItems((prev) =>
-          prev.map((m) => (selectedIds.includes(m.id) ? { ...m, is_published: pub } : m))
+          prev.map((m) =>
+            selectedIds.includes(m.id)
+              ? { ...m, is_published: nextStatus === "published", visibility_status: nextStatus }
+              : m
+          )
+        );
+      } else if (action === "assign_section") {
+        setItems((prev) =>
+          prev.map((m) =>
+            selectedIds.includes(m.id) ? { ...m, assigned_section: bulkSection } : m
+          )
         );
       } else if (action === "assign_album") {
         const targetAlbum = albums.find((a) => a.id === bulkAlbumId);
@@ -346,6 +449,29 @@ export function MediaLibraryManager({
         </button>
       </div>
 
+      {!sectionMigrationReady && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
+          <p className="font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            {sectionMigrationReason === "env_missing"
+              ? "Supabase Connection Required"
+              : "Database Migration Required for Section Controls"}
+          </p>
+          {sectionMigrationReason === "env_missing" ? (
+            <p>Configure Supabase credentials in <code className="font-mono-meta">.env.local</code> and restart the server.</p>
+          ) : (
+            <p>
+              Run{" "}
+              <code className="font-mono-meta bg-white/80 px-1.5 py-0.5 rounded">
+                supabase/migrations/004_blur_reels_and_media_sections.sql
+              </code>{" "}
+              in your Supabase SQL Editor to activate <code className="font-mono-meta">assigned_section</code> and{" "}
+              <code className="font-mono-meta">visibility_status</code> (Draft / Published / Unpublished).
+            </p>
+          )}
+        </div>
+      )}
+
       {feedback && (
         <div
           className={`rounded-xl border px-4 py-3 text-sm flex items-center justify-between ${
@@ -375,14 +501,14 @@ export function MediaLibraryManager({
 
       {/* Search & Filter Toolbar */}
       <div className="rounded-2xl border border-[#e7e2d8] bg-white p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="relative lg:col-span-2">
             <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search titles, captions, tags, albums..."
+              placeholder="Search titles, captions, tags, sections..."
               className="w-full rounded-xl border border-[#dfd9cd] bg-[#faf8f5] pl-9 pr-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
             />
           </div>
@@ -392,10 +518,25 @@ export function MediaLibraryManager({
             onChange={(e) => setTypeFilter(e.target.value as "all" | MediaType)}
             className="rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm"
           >
-            <option value="all">All Media Types</option>
+            <option value="all">All Types</option>
             <option value="image">Photographs</option>
             <option value="video">Videos</option>
             <option value="document">Documents & Certificates</option>
+          </select>
+
+          <select
+            value={sectionFilter}
+            onChange={(e) =>
+              setSectionFilter(e.target.value as "all" | MediaSectionAssignment)
+            }
+            className="rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm"
+          >
+            <option value="all">All Sections</option>
+            {MEDIA_SECTION_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.shortLabel}
+              </option>
+            ))}
           </select>
 
           <select
@@ -411,29 +552,38 @@ export function MediaLibraryManager({
             ))}
           </select>
 
-          <div className="flex gap-2">
-            <select
-              value={albumFilter}
-              onChange={(e) => setAlbumFilter(e.target.value)}
-              className="flex-1 min-w-0 rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm"
-            >
-              <option value="all">All Albums</option>
-              {albums.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.title}
-                </option>
-              ))}
-            </select>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft")}
-              className="rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm"
-            >
-              <option value="all">All Status</option>
-              <option value="published">Published</option>
-              <option value="draft">Drafts</option>
-            </select>
-          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) =>
+              setStatusFilter(e.target.value as "all" | MediaVisibilityStatus)
+            }
+            className="rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm"
+          >
+            <option value="all">All Visibility</option>
+            {MEDIA_VISIBILITY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <select
+            value={albumFilter}
+            onChange={(e) => setAlbumFilter(e.target.value)}
+            className="rounded-xl border border-[#dfd9cd] bg-white px-3 py-1.5 text-xs sm:text-sm"
+          >
+            <option value="all">All Albums</option>
+            {albums.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.title}
+              </option>
+            ))}
+          </select>
+          <span className="text-[11px] text-neutral-500">
+            New uploads stay private (Draft / Unassigned) until you assign a section and publish them.
+          </span>
         </div>
 
         {/* Bulk Action Bar */}
@@ -454,11 +604,40 @@ export function MediaLibraryManager({
               <button
                 type="button"
                 disabled={bulkBusy}
+                onClick={() => runBulkAction("draft")}
+                className="rounded-lg bg-white border border-indigo-200 px-2.5 py-1 font-medium text-neutral-800 hover:bg-neutral-100"
+              >
+                Set Draft
+              </button>
+              <button
+                type="button"
+                disabled={bulkBusy}
                 onClick={() => runBulkAction("unpublish")}
                 className="rounded-lg bg-white border border-indigo-200 px-2.5 py-1 font-medium text-neutral-800 hover:bg-amber-50"
               >
                 Unpublish
               </button>
+              <div className="flex items-center gap-1">
+                <select
+                  value={bulkSection}
+                  onChange={(e) => setBulkSection(e.target.value as MediaSectionAssignment)}
+                  className="rounded-lg border border-indigo-200 bg-white px-2 py-1"
+                >
+                  {MEDIA_SECTION_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      Section: {opt.shortLabel}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => runBulkAction("assign_section")}
+                  className="rounded-lg bg-emerald-700 px-2.5 py-1 font-semibold text-white disabled:opacity-50"
+                >
+                  Set Section
+                </button>
+              </div>
               <div className="flex items-center gap-1">
                 <select
                   value={bulkAlbumId}
@@ -513,6 +692,15 @@ export function MediaLibraryManager({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredItems.map((item, idx) => {
             const isSelected = selectedIds.includes(item.id);
+            const visMeta = getMediaVisibilityMeta(item.visibility_status, item.is_published);
+            const secMeta = getMediaSectionMeta(item.assigned_section);
+            const reorderLocked =
+              reorderingId !== null ||
+              Boolean(search.trim()) ||
+              typeFilter !== "all" ||
+              categoryFilter !== "all" ||
+              albumFilter !== "all" ||
+              statusFilter !== "all";
             return (
               <div
                 key={item.id}
@@ -579,20 +767,16 @@ export function MediaLibraryManager({
                   <button
                     type="button"
                     onClick={() => toggleQuickPublish(item)}
-                    className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs ${
-                      item.is_published
-                        ? "bg-emerald-500/90 text-white"
-                        : "bg-amber-500/90 text-white"
-                    }`}
-                    title="Click to toggle Published / Draft"
+                    className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs ${visMeta.badgeClass}`}
+                    title="Click to toggle Published / Unpublished"
                   >
-                    {item.is_published ? (
+                    {visMeta.value === "published" ? (
                       <>
                         <Eye className="w-3 h-3" /> Published
                       </>
                     ) : (
                       <>
-                        <EyeOff className="w-3 h-3" /> Draft
+                        <EyeOff className="w-3 h-3" /> {visMeta.label}
                       </>
                     )}
                   </button>
@@ -612,6 +796,11 @@ export function MediaLibraryManager({
                   </div>
 
                   <div className="flex flex-wrap gap-1">
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${secMeta.badgeClass}`}
+                    >
+                      {secMeta.shortLabel}
+                    </span>
                     {item.category && (
                       <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-700">
                         {item.category.name}
@@ -627,21 +816,43 @@ export function MediaLibraryManager({
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-[#efeae0] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(item)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" /> Edit / Replace
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSingle(item)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete
-                    </button>
+                  <div className="pt-2 border-t border-[#efeae0] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={reorderLocked || idx === 0}
+                        onClick={() => handleReorderMedia(idx, -1)}
+                        title="Move earlier"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#e7e2d8] text-neutral-600 hover:border-indigo-300 disabled:opacity-35"
+                      >
+                        <ArrowUp className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={reorderLocked || idx === filteredItems.length - 1}
+                        onClick={() => handleReorderMedia(idx, 1)}
+                        title="Move later"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#e7e2d8] text-neutral-600 hover:border-indigo-300 disabled:opacity-35"
+                      >
+                        <ArrowDown className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSingle(item)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -815,16 +1026,53 @@ export function MediaLibraryManager({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-4 pt-1">
-                <label className="inline-flex items-center gap-2 text-sm font-medium text-neutral-800 cursor-pointer">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    Destination Section
+                  </label>
+                  <select
+                    value={editSection}
+                    onChange={(e) => setEditSection(e.target.value as MediaSectionAssignment)}
+                    className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm bg-white"
+                  >
+                    {MEDIA_SECTION_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    Visibility Status
+                  </label>
+                  <select
+                    value={editVisibility}
+                    onChange={(e) => setEditVisibility(e.target.value as MediaVisibilityStatus)}
+                    className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm bg-white"
+                  >
+                    {MEDIA_VISIBILITY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    Display Order
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={editPublished}
-                    onChange={(e) => setEditPublished(e.target.checked)}
-                    className="h-4 w-4 accent-indigo-600"
+                    type="number"
+                    value={editSortOrder}
+                    onChange={(e) => setEditSortOrder(Number(e.target.value) || 0)}
+                    className="w-full rounded-xl border border-[#dfd9cd] px-3 py-2 text-sm"
                   />
-                  Published on public gallery
-                </label>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-4 pt-1">
                 <label className="inline-flex items-center gap-2 text-sm font-medium text-neutral-800 cursor-pointer">
                   <input
                     type="checkbox"
@@ -832,7 +1080,7 @@ export function MediaLibraryManager({
                     onChange={(e) => setEditFeatured(e.target.checked)}
                     className="h-4 w-4 accent-amber-500"
                   />
-                  Feature on Home showcase
+                  Feature in assigned section highlight
                 </label>
               </div>
 

@@ -16,6 +16,10 @@ import {
   X,
 } from "lucide-react";
 import {
+  MEDIA_SECTION_OPTIONS,
+  MEDIA_VISIBILITY_OPTIONS,
+} from "@/lib/media-sections";
+import {
   formatFileSize,
   parseTagsInput,
   PROJECT_MEDIA_ROLE_META,
@@ -27,7 +31,9 @@ import type {
   AlbumWithDetails,
   MediaCategory,
   MediaItemEnriched,
+  MediaSectionAssignment,
   MediaType,
+  MediaVisibilityStatus,
   ProjectMediaRole,
   ProjectWithDetails,
 } from "@/types/cms";
@@ -80,7 +86,7 @@ export function MediaUploader({
     text: string;
   } | null>(null);
 
-  // Batch upload configuration
+  // Batch upload configuration (private draft by default unless explicitly changed)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [selectedAlbumIds, setSelectedAlbumIds] = useState<string[]>(
     defaultAlbumId ? [defaultAlbumId] : []
@@ -88,7 +94,11 @@ export function MediaUploader({
   const [selectedProjectId, setSelectedProjectId] = useState<string>(defaultProjectId ?? "");
   const [selectedProjectRole, setSelectedProjectRole] =
     useState<ProjectMediaRole>(defaultProjectRole);
-  const [isPublished, setIsPublished] = useState<boolean>(true);
+  const [assignedSection, setAssignedSection] = useState<MediaSectionAssignment>(
+    defaultProjectId ? "projects" : defaultAlbumId ? "albums" : "none"
+  );
+  const [visibilityStatus, setVisibilityStatus] = useState<MediaVisibilityStatus>("draft");
+  const isPublished = visibilityStatus === "published";
   const [isUploadingBatch, setIsUploadingBatch] = useState<boolean>(false);
 
   // Inline create-album state while uploading
@@ -254,6 +264,9 @@ export function MediaUploader({
           category_id: selectedCategoryId || null,
           tags: parseTagsInput(item.tagsInput),
           is_published: isPublished,
+          visibility_status: visibilityStatus,
+          assigned_section: selectedProjectId ? "projects" : assignedSection,
+          assigned_entity_id: selectedProjectId || defaultAlbumId || null,
           album_ids: selectedAlbumIds,
           project_id: selectedProjectId || null,
           project_role: selectedProjectRole,
@@ -321,7 +334,11 @@ export function MediaUploader({
         text: `Successfully uploaded and saved ${uploadedItems.length} file${
           uploadedItems.length === 1 ? "" : "s"
         } to Supabase Storage & Database.${
-          isPublished ? " Live on your public portfolio now!" : " Saved as draft."
+          visibilityStatus === "published" && assignedSection !== "none"
+            ? ` Published to ${assignedSection.replace(/_/g, " ")}.`
+            : visibilityStatus === "published"
+              ? " Visibility is Published, but section is Private — assign a section when ready to show publicly."
+              : ` Saved as ${visibilityStatus} in Admin Media Library (hidden from public site).`
         }`,
       });
     } else if (failCount > 0) {
@@ -494,16 +511,40 @@ export function MediaUploader({
             </>
           )}
 
-          <div className="flex items-end">
-            <label className="inline-flex items-center gap-2.5 cursor-pointer rounded-xl border border-[#dfd9cd] bg-white px-3.5 py-2 text-sm font-medium text-neutral-800 w-full">
-              <input
-                type="checkbox"
-                checked={isPublished}
-                onChange={(e) => setIsPublished(e.target.checked)}
-                className="h-4 w-4 rounded accent-indigo-600"
-              />
-              <span>{isPublished ? "Publish immediately" : "Save as private draft"}</span>
+          <div>
+            <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+              Destination Section
             </label>
+            <select
+              value={selectedProjectId ? "projects" : assignedSection}
+              disabled={Boolean(selectedProjectId)}
+              onChange={(e) => setAssignedSection(e.target.value as MediaSectionAssignment)}
+              className="w-full rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm text-neutral-900 focus:border-indigo-500 focus:outline-none disabled:bg-neutral-100"
+            >
+              {MEDIA_SECTION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+              Visibility Status
+            </label>
+            <select
+              value={visibilityStatus}
+              onChange={(e) => setVisibilityStatus(e.target.value as MediaVisibilityStatus)}
+              className="w-full rounded-xl border border-[#dfd9cd] bg-white px-3 py-2 text-sm text-neutral-900 focus:border-indigo-500 focus:outline-none"
+            >
+              {MEDIA_VISIBILITY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                  {opt.value === "draft" ? " (Private default)" : ""}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

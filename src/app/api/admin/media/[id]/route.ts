@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { STORAGE_BUCKET } from "@/lib/env";
+import {
+  normalizeMediaSection,
+  normalizeMediaVisibility,
+} from "@/lib/media-sections";
 import { revalidatePortfolioPaths } from "@/lib/revalidate";
+import { formatSupabaseWriteError } from "@/lib/supabase-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { MediaType } from "@/types/cms";
+import type {
+  MediaSectionAssignment,
+  MediaType,
+  MediaVisibilityStatus,
+} from "@/types/cms";
 
 export async function PATCH(
   request: Request,
@@ -37,6 +46,10 @@ export async function PATCH(
       tags?: string[];
       captured_at?: string | null;
       is_published?: boolean;
+      visibility_status?: MediaVisibilityStatus;
+      assigned_section?: MediaSectionAssignment;
+      assigned_entity_id?: string | null;
+      sort_order?: number;
       is_featured?: boolean;
       album_ids?: string[];
       // Replacement file fields
@@ -62,7 +75,23 @@ export async function PATCH(
     if (body.category_id !== undefined) updates.category_id = body.category_id || null;
     if (body.tags !== undefined) updates.tags = body.tags;
     if (body.captured_at !== undefined) updates.captured_at = body.captured_at || null;
-    if (body.is_published !== undefined) updates.is_published = body.is_published;
+    if (body.visibility_status !== undefined) {
+      const status = normalizeMediaVisibility(body.visibility_status);
+      updates.visibility_status = status;
+      updates.is_published = status === "published";
+    } else if (body.is_published !== undefined) {
+      updates.is_published = body.is_published;
+      updates.visibility_status = body.is_published ? "published" : "unpublished";
+    }
+    if (body.assigned_section !== undefined) {
+      updates.assigned_section = normalizeMediaSection(body.assigned_section);
+    }
+    if (body.assigned_entity_id !== undefined) {
+      updates.assigned_entity_id = body.assigned_entity_id || null;
+    }
+    if (body.sort_order !== undefined && Number.isFinite(body.sort_order)) {
+      updates.sort_order = Number(body.sort_order);
+    }
     if (body.is_featured !== undefined) updates.is_featured = body.is_featured;
 
     if (body.replace_file) {
@@ -87,7 +116,10 @@ export async function PATCH(
       .single();
 
     if (updateErr) {
-      return NextResponse.json({ error: updateErr.message }, { status: 400 });
+      return NextResponse.json(
+        { error: formatSupabaseWriteError(updateErr, "Failed to update media item.") },
+        { status: 400 }
+      );
     }
 
     if (body.replace_file) {

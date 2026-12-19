@@ -1,5 +1,5 @@
 import { PublicGalleryView } from "@/components/PublicGalleryView";
-import { getAlbums, getCategories, getMediaItems } from "@/lib/cms-data";
+import { getAlbums, getCategories, getGalleryMediaItems } from "@/lib/cms-data";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export default async function GalleryPage({
 }) {
   const params = await searchParams;
   const [items, categories, albums] = await Promise.all([
-    getMediaItems({ includeUnpublished: false }),
+    getGalleryMediaItems(),
     getCategories(false),
     getAlbums({ includeUnpublished: false }),
   ]);

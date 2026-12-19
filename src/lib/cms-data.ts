@@ -4,11 +4,13 @@ import type {
   AboutProfile,
   Album,
   AlbumWithDetails,
+  BlurReel,
   EducationEntry,
   LearningItem,
   MediaCategory,
   MediaItem,
   MediaItemEnriched,
+  MediaSectionAssignment,
   PersonalInterestItem,
   Project,
   ProjectMediaLink,
@@ -109,6 +111,7 @@ export async function getCategories(useAuthCookies = false): Promise<MediaCatego
 
 export async function getMediaItems(options?: {
   includeUnpublished?: boolean;
+  section?: MediaSectionAssignment;
 }): Promise<MediaItemEnriched[]> {
   const includeUnpublished = Boolean(options?.includeUnpublished);
   const client = await getReadableClient(includeUnpublished);
@@ -117,10 +120,18 @@ export async function getMediaItems(options?: {
   let query = client
     .from("media_items")
     .select("*")
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
+
+  if (options?.section) {
+    query = query.eq("assigned_section", options.section);
+  }
 
   if (!includeUnpublished) {
     query = query.eq("is_published", true);
+    if (options?.section) {
+      query = query.eq("visibility_status", "published");
+    }
   }
 
   const [mediaRes, categoriesRes, albumLinksRes, albumsRes, projectLinksRes, projectsRes] =
@@ -182,10 +193,23 @@ export async function getMediaItems(options?: {
 
   return (mediaRes.data as MediaItem[]).map((item) => ({
     ...item,
+    visibility_status:
+      item.visibility_status ?? (item.is_published ? "published" : "draft"),
+    assigned_section: item.assigned_section ?? "none",
     category: item.category_id ? categoryMap.get(item.category_id) ?? null : null,
     albums: albumsByMedia.get(item.id) ?? [],
     projects: projectsByMedia.get(item.id) ?? [],
   }));
+}
+
+/** Public Gallery query: returns ONLY published media explicitly assigned to Gallery. */
+export async function getGalleryMediaItems(): Promise<MediaItemEnriched[]> {
+  return getMediaItems({ includeUnpublished: false, section: "gallery" });
+}
+
+/** Public Certificates query: returns ONLY published media explicitly assigned to Certificates. */
+export async function getCertificateMediaItems(): Promise<MediaItemEnriched[]> {
+  return getMediaItems({ includeUnpublished: false, section: "certificates" });
 }
 
 export async function getAlbums(options?: {
@@ -653,4 +677,71 @@ export async function checkInterestsTablesReady(): Promise<{
     missingTables: missing,
     reason: missing.length === 0 ? null : "tables_missing",
   };
+}
+
+export async function getBlurReels(options?: {
+  includeUnselected?: boolean;
+}): Promise<BlurReel[]> {
+  const includeUnselected = Boolean(options?.includeUnselected);
+  const client = await getReadableClient(includeUnselected);
+  if (!client) return [];
+
+  let query = client
+    .from("blur_reels")
+    .select("*")
+    .order("display_order", { ascending: true })
+    .order("posted_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+
+  if (!includeUnselected) {
+    query = query.eq("is_selected", true).eq("is_published", true).limit(15);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data as BlurReel[];
+}
+
+export async function checkBlurTablesReady(): Promise<{
+  ready: boolean;
+  missingTables: string[];
+  reason: "env_missing" | "tables_missing" | null;
+}> {
+  const { configured } = getSupabasePublicConfig();
+  const tables = ["blur_reels"] as const;
+
+  if (!configured) {
+    return { ready: false, missingTables: [...tables], reason: "env_missing" };
+  }
+
+  const client = await getReadableClient(true);
+  if (!client) {
+    return { ready: false, missingTables: [...tables], reason: "env_missing" };
+  }
+
+  const { error } = await client.from("blur_reels").select("*", { count: "exact", head: true });
+  if (error) {
+    return { ready: false, missingTables: [...tables], reason: "tables_missing" };
+  }
+
+  return { ready: true, missingTables: [], reason: null };
+}
+
+export async function checkMediaSectionMigrationReady(): Promise<{
+  ready: boolean;
+  reason: "env_missing" | "migration_missing" | null;
+}> {
+  const { configured } = getSupabasePublicConfig();
+  if (!configured) return { ready: false, reason: "env_missing" };
+
+  const client = await getReadableClient(true);
+  if (!client) return { ready: false, reason: "env_missing" };
+
+  const { error } = await client
+    .from("media_items")
+    .select("assigned_section, visibility_status")
+    .limit(1);
+
+  if (error) return { ready: false, reason: "migration_missing" };
+  return { ready: true, reason: null };
 }

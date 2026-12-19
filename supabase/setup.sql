@@ -1050,4 +1050,234 @@ INSERT INTO public.spotify_playlist_settings (id, title, subtitle, playlist_url,
 VALUES (true, 'Blur', 'A collection of my favourite sounds.', '', true)
 ON CONFLICT (id) DO NOTHING;
 
+-- ============================================================================
+-- 14. Blur (Instagram Reels CMS) + Section-Scoped Media & Gallery (004)
+-- ============================================================================
+
+ALTER TABLE public.media_items
+  ADD COLUMN IF NOT EXISTS visibility_status text,
+  ADD COLUMN IF NOT EXISTS assigned_section text,
+  ADD COLUMN IF NOT EXISTS assigned_entity_id uuid;
+
+UPDATE public.media_items
+SET visibility_status = CASE WHEN is_published THEN 'published' ELSE 'draft' END
+WHERE visibility_status IS NULL;
+
+UPDATE public.media_items m
+SET assigned_section = 'projects'
+WHERE assigned_section IS NULL
+  AND (
+    EXISTS (SELECT 1 FROM public.project_media pm WHERE pm.media_id = m.id)
+    OR EXISTS (SELECT 1 FROM public.projects p WHERE p.cover_media_id = m.id)
+  );
+
+UPDATE public.media_items m
+SET assigned_section = 'things_i_love'
+WHERE assigned_section IS NULL
+  AND (
+    EXISTS (SELECT 1 FROM public.personal_interests pi WHERE pi.cover_media_id = m.id)
+    OR EXISTS (SELECT 1 FROM public.spotify_playlist_settings sp WHERE sp.artwork_media_id = m.id)
+  );
+
+UPDATE public.media_items m
+SET assigned_section = 'profile'
+WHERE assigned_section IS NULL
+  AND EXISTS (
+    SELECT 1 FROM public.site_profile s
+    WHERE s.avatar_media_id = m.id OR s.resume_media_id = m.id
+  );
+
+UPDATE public.media_items m
+SET assigned_section = 'certificates'
+WHERE assigned_section IS NULL
+  AND (
+    m.media_type = 'document'
+    OR EXISTS (
+      SELECT 1 FROM public.media_categories c
+      WHERE c.id = m.category_id AND c.slug IN ('certificates', 'presentations')
+    )
+  );
+
+UPDATE public.media_items m
+SET assigned_section = 'gallery'
+WHERE assigned_section IS NULL
+  AND m.is_published = true;
+
+UPDATE public.media_items
+SET assigned_section = 'none'
+WHERE assigned_section IS NULL;
+
+ALTER TABLE public.media_items
+  ALTER COLUMN visibility_status SET DEFAULT 'draft',
+  ALTER COLUMN visibility_status SET NOT NULL,
+  ALTER COLUMN assigned_section SET DEFAULT 'none',
+  ALTER COLUMN assigned_section SET NOT NULL,
+  ALTER COLUMN is_published SET DEFAULT false;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'media_items_visibility_status_check'
+      AND conrelid = 'public.media_items'::regclass
+  ) THEN
+    ALTER TABLE public.media_items
+      ADD CONSTRAINT media_items_visibility_status_check
+      CHECK (visibility_status IN ('draft', 'published', 'unpublished'));
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'media_items_assigned_section_check'
+      AND conrelid = 'public.media_items'::regclass
+  ) THEN
+    ALTER TABLE public.media_items
+      ADD CONSTRAINT media_items_assigned_section_check
+      CHECK (assigned_section IN ('none', 'gallery', 'projects', 'things_i_love', 'certificates', 'albums', 'profile'));
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS idx_media_items_section_visibility_sort
+  ON public.media_items (assigned_section, visibility_status, sort_order, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_media_items_assigned_entity
+  ON public.media_items (assigned_entity_id)
+  WHERE assigned_entity_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.sync_media_visibility()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.visibility_status IS NULL THEN
+      NEW.visibility_status := CASE WHEN COALESCE(NEW.is_published, false) THEN 'published' ELSE 'draft' END;
+    END IF;
+    NEW.is_published := (NEW.visibility_status = 'published');
+    RETURN NEW;
+  END IF;
+
+  IF NEW.visibility_status IS DISTINCT FROM OLD.visibility_status THEN
+    NEW.is_published := (NEW.visibility_status = 'published');
+  ELSIF NEW.is_published IS DISTINCT FROM OLD.is_published THEN
+    NEW.visibility_status := CASE WHEN NEW.is_published THEN 'published' ELSE 'unpublished' END;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_media_items_sync_visibility ON public.media_items;
+CREATE TRIGGER trg_media_items_sync_visibility
+  BEFORE INSERT OR UPDATE ON public.media_items
+  FOR EACH ROW EXECUTE FUNCTION public.sync_media_visibility();
+
+CREATE TABLE IF NOT EXISTS public.blur_reels (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  instagram_media_id text UNIQUE,
+  reel_url text NOT NULL,
+  thumbnail_url text NOT NULL DEFAULT '',
+  caption text NOT NULL DEFAULT '',
+  media_type text NOT NULL DEFAULT 'REELS',
+  source text NOT NULL DEFAULT 'instagram_api' CHECK (source IN ('instagram_api', 'manual')),
+  posted_at timestamptz,
+  fetched_at timestamptz NOT NULL DEFAULT now(),
+  is_selected boolean NOT NULL DEFAULT false,
+  is_published boolean NOT NULL DEFAULT false,
+  display_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_blur_reels_public_order
+  ON public.blur_reels (is_selected, is_published, display_order, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_blur_reels_fetched
+  ON public.blur_reels (source, fetched_at DESC);
+
+DROP TRIGGER IF EXISTS trg_blur_reels_updated_at ON public.blur_reels;
+CREATE TRIGGER trg_blur_reels_updated_at
+  BEFORE UPDATE ON public.blur_reels
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+CREATE OR REPLACE FUNCTION public.enforce_max_blur_reels()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  selected_count integer;
+BEGIN
+  IF NEW.is_selected = true AND (TG_OP = 'INSERT' OR COALESCE(OLD.is_selected, false) = false) THEN
+    SELECT count(*) INTO selected_count
+    FROM public.blur_reels
+    WHERE is_selected = true AND id <> NEW.id;
+
+    IF selected_count >= 15 THEN
+      RAISE EXCEPTION 'Maximum of 15 selected Reels reached for Blur. Deselect a Reel before selecting another.';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_blur_reels_enforce_max ON public.blur_reels;
+CREATE TRIGGER trg_blur_reels_enforce_max
+  BEFORE INSERT OR UPDATE ON public.blur_reels
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_max_blur_reels();
+
+GRANT SELECT ON TABLE public.blur_reels TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.blur_reels TO authenticated;
+
+ALTER TABLE public.blur_reels ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anon can view published selected blur_reels" ON public.blur_reels;
+CREATE POLICY "Anon can view published selected blur_reels"
+  ON public.blur_reels FOR SELECT TO anon
+  USING (is_selected = true AND is_published = true);
+
+DROP POLICY IF EXISTS "Authenticated can view published or admin blur_reels" ON public.blur_reels;
+CREATE POLICY "Authenticated can view published or admin blur_reels"
+  ON public.blur_reels FOR SELECT TO authenticated
+  USING ((is_selected = true AND is_published = true) OR (SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can insert blur_reels" ON public.blur_reels;
+CREATE POLICY "Admins can insert blur_reels"
+  ON public.blur_reels FOR INSERT TO authenticated
+  WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can update blur_reels" ON public.blur_reels;
+CREATE POLICY "Admins can update blur_reels"
+  ON public.blur_reels FOR UPDATE TO authenticated
+  USING ((SELECT private.is_admin())) WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admins can delete blur_reels" ON public.blur_reels;
+CREATE POLICY "Admins can delete blur_reels"
+  ON public.blur_reels FOR DELETE TO authenticated
+  USING ((SELECT private.is_admin()));
+
+CREATE TABLE IF NOT EXISTS public.instagram_connections (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id = true),
+  ig_user_id text NOT NULL DEFAULT '',
+  ig_username text NOT NULL DEFAULT '',
+  account_type text NOT NULL DEFAULT '',
+  access_token_encrypted text NOT NULL DEFAULT '',
+  token_expires_at timestamptz,
+  last_synced_at timestamptz,
+  last_sync_status text NOT NULL DEFAULT 'never' CHECK (last_sync_status IN ('never', 'success', 'error')),
+  last_sync_error text NOT NULL DEFAULT '',
+  next_page_cursor text NOT NULL DEFAULT '',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+DROP TRIGGER IF EXISTS trg_instagram_connections_updated_at ON public.instagram_connections;
+CREATE TRIGGER trg_instagram_connections_updated_at
+  BEFORE UPDATE ON public.instagram_connections
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+ALTER TABLE public.instagram_connections ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.instagram_connections FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.instagram_connections TO service_role;
+
 NOTIFY pgrst, 'reload schema';

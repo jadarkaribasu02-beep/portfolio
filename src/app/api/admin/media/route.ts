@@ -2,9 +2,19 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { getMediaItems } from "@/lib/cms-data";
 import { STORAGE_BUCKET } from "@/lib/env";
+import {
+  normalizeMediaSection,
+  normalizeMediaVisibility,
+} from "@/lib/media-sections";
 import { revalidatePortfolioPaths } from "@/lib/revalidate";
+import { formatSupabaseWriteError } from "@/lib/supabase-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { MediaType, ProjectMediaRole } from "@/types/cms";
+import type {
+  MediaSectionAssignment,
+  MediaType,
+  MediaVisibilityStatus,
+  ProjectMediaRole,
+} from "@/types/cms";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -43,6 +53,10 @@ export async function POST(request: Request) {
       tags?: string[];
       captured_at?: string | null;
       is_published?: boolean;
+      visibility_status?: MediaVisibilityStatus;
+      assigned_section?: MediaSectionAssignment;
+      assigned_entity_id?: string | null;
+      sort_order?: number;
       is_featured?: boolean;
       album_ids?: string[];
       project_id?: string | null;
@@ -55,6 +69,14 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    // Private-by-default: uploads stay as 'draft' + 'none' unless explicitly assigned & published.
+    const visibilityStatus = normalizeMediaVisibility(
+      body.visibility_status,
+      body.is_published ?? false
+    );
+    const assignedSection = normalizeMediaSection(body.assigned_section ?? "none");
+    const isPublished = visibilityStatus === "published";
 
     const { data: inserted, error: insertErr } = await supabase
       .from("media_items")
@@ -77,7 +99,11 @@ export async function POST(request: Request) {
         category_id: body.category_id || null,
         tags: Array.isArray(body.tags) ? body.tags : [],
         captured_at: body.captured_at || null,
-        is_published: body.is_published ?? true,
+        is_published: isPublished,
+        visibility_status: visibilityStatus,
+        assigned_section: assignedSection,
+        assigned_entity_id: body.assigned_entity_id || body.project_id || null,
+        sort_order: Number.isFinite(body.sort_order) ? Number(body.sort_order) : 0,
         is_featured: body.is_featured ?? false,
         uploaded_by: auth.user.id,
       })
@@ -86,7 +112,7 @@ export async function POST(request: Request) {
 
     if (insertErr || !inserted) {
       return NextResponse.json(
-        { error: insertErr?.message ?? "Failed to save media metadata." },
+        { error: formatSupabaseWriteError(insertErr, "Failed to save media metadata.") },
         { status: 400 }
       );
     }

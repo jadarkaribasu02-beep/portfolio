@@ -4,12 +4,18 @@ import { revalidatePortfolioPaths } from "@/lib/revalidate";
 import { formatSupabaseWriteError } from "@/lib/supabase-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-type OrderableTable = "skills" | "skill_categories" | "personal_interests";
+type OrderableTable =
+  | "skills"
+  | "skill_categories"
+  | "personal_interests"
+  | "media_items"
+  | "blur_reels";
 
-/** Persist contiguous 0-based sort_order indices for an ordered list of row IDs. */
+/** Persist contiguous 0-based sort indices for an ordered list of row IDs. */
 export async function handleSortOrderRequest(
   request: Request,
-  table: OrderableTable
+  table: OrderableTable,
+  orderColumn: "sort_order" | "display_order" = "sort_order"
 ): Promise<NextResponse> {
   const auth = await requireAdminApi();
   if (!auth.ok) return auth.response;
@@ -39,7 +45,10 @@ export async function handleSortOrderRequest(
 
     const results = await Promise.all(
       cleanIds.map((id, index) =>
-        supabase.from(table).update({ sort_order: index }).eq("id", id)
+        supabase
+          .from(table)
+          .update(orderColumn === "display_order" ? { display_order: index } : { sort_order: index })
+          .eq("id", id)
       )
     );
 
