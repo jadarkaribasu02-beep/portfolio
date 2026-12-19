@@ -16,16 +16,19 @@ import { HeroPortraitFrame } from "@/components/HeroPortraitFrame";
 import { PublicGalleryView } from "@/components/PublicGalleryView";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { SkillsSection } from "@/components/SkillsSection";
+import { ThingsILoveSection } from "@/components/ThingsILoveSection";
 import {
   getAboutProfile,
   getCategories,
   getEducationEntries,
   getLearningItems,
   getMediaItems,
+  getPersonalInterests,
   getProjects,
   getSiteProfile,
   getSkillCategories,
   getSkills,
+  getSpotifyPlaylistSettings,
 } from "@/lib/cms-data";
 import { normalizeEnvValue } from "@/lib/env";
 
@@ -42,6 +45,8 @@ export default async function HomePage() {
     skillCategories,
     skills,
     learningItems,
+    spotifySettings,
+    personalInterests,
   ] = await Promise.all([
     getSiteProfile(false),
     getCategories(false),
@@ -52,6 +57,8 @@ export default async function HomePage() {
     getSkillCategories({ includeUnpublished: false }),
     getSkills({ includeUnpublished: false }),
     getLearningItems({ includeUnpublished: false }),
+    getSpotifyPlaylistSettings({ includeUnpublished: false }),
+    getPersonalInterests({ includeUnpublished: false }),
   ]);
 
   const featuredProjects =
@@ -76,12 +83,6 @@ export default async function HomePage() {
       (profile.email?.trim() || normalizeEnvValue(process.env.ADMIN_EMAIL))) ||
       normalizeEnvValue(process.env.CONTACT_WEBHOOK_URL)
   );
-
-  const heroStats = [
-    { label: "Published Media", value: media.length },
-    { label: "Projects", value: projects.length },
-    { label: "Categories", value: categories.length },
-  ];
 
   return (
     <div className="space-y-20 pb-20">
@@ -126,29 +127,9 @@ export default async function HomePage() {
 
             {/* Subtle kinetic engagement bar replacing hero CTA buttons */}
             <HeroMotionAccent resumeUrl={profile.resume_media?.public_url ?? null} />
-
-            {/* Refined & Consistent Statistics Cards */}
-            <div className="pt-3 grid grid-cols-3 gap-2.5 sm:gap-4 max-w-lg">
-              {heroStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-[#e7e2d8] bg-white px-3 py-3 sm:px-4 sm:py-3.5 shadow-2xs hover:border-emerald-300/80 transition"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-2xl sm:text-[1.7rem] font-semibold tracking-tight tabular-nums text-neutral-900">
-                      {stat.value}
-                    </p>
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/75" />
-                  </div>
-                  <p className="mt-1 text-[11px] sm:text-xs font-medium leading-tight text-neutral-500">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* Rounded-Square Dynamic Hero Portrait Frame with Emerald Border Spark */}
+          {/* Rounded-Square Dynamic Hero Portrait Frame with Travelling Emerald Light */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <HeroPortraitFrame
               ownerName={profile.owner_name}
@@ -338,6 +319,9 @@ export default async function HomePage() {
         <PublicGalleryView items={featuredMedia} categories={categories} hideAlbumFilter />
         </RevealOnScroll>
       </section>
+
+      {/* Personal Interests — Things I Love */}
+      <ThingsILoveSection spotify={spotifySettings} interests={personalInterests} />
 
       {/* Contact Section */}
       <ContactSection profile={profile} deliveryConfigured={deliveryConfigured} />

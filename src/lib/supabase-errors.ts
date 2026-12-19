@@ -5,6 +5,10 @@ export function formatSupabaseWriteError(
   if (!error) return fallbackMessage;
   const code = error.code ?? "";
   const msg = error.message ?? fallbackMessage;
+  const migrationFile =
+    msg.includes("personal_interests") || msg.includes("spotify_playlist_settings")
+      ? "supabase/migrations/003_things_i_love.sql"
+      : "supabase/migrations/002_portfolio_cms_extensions.sql";
 
   if (
     code === "42P01" ||
@@ -12,11 +16,11 @@ export function formatSupabaseWriteError(
     msg.includes("Could not find the table") ||
     msg.includes("does not exist")
   ) {
-    return "Database extension tables are not created or not exposed to the Data API yet. Run supabase/migrations/002_portfolio_cms_extensions.sql in your Supabase SQL Editor.";
+    return `Database extension tables are not created or not exposed to the Data API yet. Run ${migrationFile} in your Supabase SQL Editor.`;
   }
 
   if (code === "42501" || msg.toLowerCase().includes("permission denied")) {
-    return "Permission denied by Supabase PostgreSQL grants or RLS policies. Re-run supabase/migrations/002_portfolio_cms_extensions.sql (which includes GRANT SELECT/INSERT/UPDATE/DELETE and admin RLS policies) and verify your user is in public.admin_users.";
+    return `Permission denied by Supabase PostgreSQL grants or RLS policies. Re-run ${migrationFile} (which includes GRANT SELECT/INSERT/UPDATE/DELETE and admin RLS policies) and verify your user is in public.admin_users.`;
   }
 
   if (code === "PGRST204" || msg.includes("schema cache")) {

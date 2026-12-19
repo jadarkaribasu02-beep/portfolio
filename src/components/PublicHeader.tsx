@@ -10,7 +10,7 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "framer-motion";
-import { Award, FolderKanban, Images, Lock, Mail, Menu, Sparkles, User, Wrench, X } from "lucide-react";
+import { Award, FolderKanban, Heart, Images, Lock, Mail, Menu, Sparkles, User, Wrench, X } from "lucide-react";
 import { scrollToSectionElement } from "@/components/SmoothScrollProvider";
 
 interface NavItem {
@@ -26,6 +26,7 @@ const NAV_LINKS: NavItem[] = [
   { href: "/#skills", label: "Skills", sectionId: "skills", icon: Wrench },
   { href: "/projects", label: "Projects", sectionId: "projects", icon: FolderKanban },
   { href: "/gallery", label: "Gallery", sectionId: "gallery", icon: Images },
+  { href: "/#things-i-love", label: "Interests", sectionId: "things-i-love", icon: Heart },
   { href: "/#contact", label: "Contact", sectionId: "contact", icon: Mail },
   { href: "/achievements", label: "Certificates", sectionId: null, icon: Award },
 ];
@@ -58,7 +59,15 @@ export function PublicHeader({
   useEffect(() => {
     if (pathname !== "/") return;
 
-    const sectionIds = ["overview", "about", "skills", "projects", "gallery", "contact"];
+    const sectionIds = [
+      "overview",
+      "about",
+      "skills",
+      "projects",
+      "gallery",
+      "things-i-love",
+      "contact",
+    ];
     let lockUntil = 0;
 
     const onAnchorNavigate = () => {

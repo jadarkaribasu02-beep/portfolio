@@ -210,6 +210,12 @@ export function PublicGalleryView({
                 <div className="relative overflow-hidden bg-[#f1ede5]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    ref={(el) => {
+                      if (el?.complete && el.naturalWidth > 0) {
+                        el.classList.remove("opacity-0");
+                        el.classList.add("opacity-100");
+                      }
+                    }}
                     src={item.public_url}
                     alt={item.caption || item.title}
                     loading="lazy"
@@ -217,6 +223,10 @@ export function PublicGalleryView({
                     height={item.height ?? undefined}
                     className="w-full h-auto block object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-[1.03]"
                     onLoad={(e) => {
+                      e.currentTarget.classList.remove("opacity-0");
+                      e.currentTarget.classList.add("opacity-100");
+                    }}
+                    onError={(e) => {
                       e.currentTarget.classList.remove("opacity-0");
                       e.currentTarget.classList.add("opacity-100");
                     }}

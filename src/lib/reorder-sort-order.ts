@@ -4,7 +4,7 @@ import { revalidatePortfolioPaths } from "@/lib/revalidate";
 import { formatSupabaseWriteError } from "@/lib/supabase-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-type OrderableTable = "skills" | "skill_categories";
+type OrderableTable = "skills" | "skill_categories" | "personal_interests";
 
 /** Persist contiguous 0-based sort_order indices for an ordered list of row IDs. */
 export async function handleSortOrderRequest(

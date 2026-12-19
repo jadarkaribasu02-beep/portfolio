@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { MapPin } from "lucide-react";
 
@@ -9,6 +9,8 @@ interface HeroPortraitFrameProps {
   location: string;
   avatarUrl: string | null;
 }
+
+const FRAME_RADIUS = 38;
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -22,6 +24,8 @@ export function HeroPortraitFrame({
   location,
   avatarUrl,
 }: HeroPortraitFrameProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [frameSize, setFrameSize] = useState(384);
   const [imageFailed, setImageFailed] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -29,159 +33,210 @@ export function HeroPortraitFrame({
     setImageFailed(false);
   }, [avatarUrl]);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      const next = Math.round(el.getBoundingClientRect().width);
+      if (next > 0) setFrameSize(next);
+    };
+
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const resolvedSrc = avatarUrl || "/images/owner-portrait.jpg";
+  const inset = 1.5;
+  const rectDim = Math.max(40, frameSize - inset * 2);
+  const clampedRadius = Math.min(FRAME_RADIUS, rectDim / 4);
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-col items-center select-none"
     >
-      {/* Premium stationary rounded-square portrait with travelling emerald border spark */}
-      <div className="group relative w-[276px] sm:w-[324px] lg:w-[356px] aspect-square">
-        {/* Soft understated ambient depth behind the squircle frame */}
+      {/* Premium rounded-square portrait wrapped in a continuous travelling emerald light */}
+      <div
+        ref={containerRef}
+        className="group relative w-[292px] sm:w-[352px] lg:w-[392px] aspect-square"
+      >
+        {/* Soft understated ambient depth behind frame */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-4 rounded-[12%] bg-emerald-500/[0.06] blur-2xl"
+          className="pointer-events-none absolute inset-6 bg-emerald-500/[0.06] blur-3xl"
+          style={{ borderRadius: clampedRadius }}
         />
 
-        {/* Travelling emerald spark SVG perimeter */}
+        {/* Travelling tapered emerald light following the exact rounded-square perimeter */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 400 400"
-          className="pointer-events-none absolute inset-0 h-full w-full z-20"
+          width={frameSize}
+          height={frameSize}
+          viewBox={`0 0 ${frameSize} ${frameSize}`}
+          className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
         >
           <defs>
-            <linearGradient
-              id="squircleSparkGrad"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#a7f3d0" />
-              <stop offset="50%" stopColor="#10b981" />
-              <stop offset="100%" stopColor="#059669" />
-            </linearGradient>
             <filter
-              id="squircleSparkGlow"
+              id="emeraldPerimeterHalo"
               x="-20%"
               y="-20%"
               width="140%"
               height="140%"
+              colorInterpolationFilters="sRGB"
             >
-              <feGaussianBlur stdDeviation="2.8" result="blur" />
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+            <filter
+              id="emeraldPerimeterGlow"
+              x="-15%"
+              y="-15%"
+              width="130%"
+              height="130%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feGaussianBlur stdDeviation="2.6" result="blurred" />
               <feMerge>
-                <feMergeNode in="blur" />
+                <feMergeNode in="blurred" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
 
-          {/* Subtle static guide line */}
-          <rect
-            x="4"
-            y="4"
-            width="392"
-            height="392"
-            rx="44"
-            ry="44"
-            fill="none"
-            stroke="#e4ded2"
-            strokeWidth="1.15"
-            opacity="0.85"
-          />
-
-          {/* Soft glowing trail behind the spark */}
-          <rect
-            x="4"
-            y="4"
-            width="392"
-            height="392"
-            rx="44"
-            ry="44"
-            pathLength={1000}
-            fill="none"
-            stroke="url(#squircleSparkGrad)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray="86 914"
-            opacity="0.34"
-            filter="url(#squircleSparkGlow)"
-            className="animate-squircle-spark"
-          />
-
-          {/* Focused bright spark segment gliding around rounded corners */}
-          <rect
-            x="4"
-            y="4"
-            width="392"
-            height="392"
-            rx="44"
-            ry="44"
-            pathLength={1000}
-            fill="none"
-            stroke="url(#squircleSparkGrad)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeDasharray="34 966"
-            filter="url(#squircleSparkGlow)"
-            className="animate-squircle-spark"
-          />
+          {/* All tapered layers share leading edge at path position 150 for a silky comet tail */}
+          {!prefersReducedMotion && (
+            <>
+              <rect
+                x={inset}
+                y={inset}
+                width={rectDim}
+                height={rectDim}
+                rx={clampedRadius}
+                ry={clampedRadius}
+                pathLength={1000}
+                fill="none"
+                stroke="#10b981"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray="150 850"
+                opacity="0.2"
+                filter="url(#emeraldPerimeterHalo)"
+                className="animate-perimeter-light"
+                style={{ ["--dash-start" as string]: 0 }}
+              />
+              <rect
+                x={inset}
+                y={inset}
+                width={rectDim}
+                height={rectDim}
+                rx={clampedRadius}
+                ry={clampedRadius}
+                pathLength={1000}
+                fill="none"
+                stroke="#34d399"
+                strokeWidth="4.6"
+                strokeLinecap="round"
+                strokeDasharray="106 894"
+                opacity="0.34"
+                filter="url(#emeraldPerimeterGlow)"
+                className="animate-perimeter-light"
+                style={{ ["--dash-start" as string]: -44 }}
+              />
+              <rect
+                x={inset}
+                y={inset}
+                width={rectDim}
+                height={rectDim}
+                rx={clampedRadius}
+                ry={clampedRadius}
+                pathLength={1000}
+                fill="none"
+                stroke="#10b981"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeDasharray="62 938"
+                opacity="0.72"
+                filter="url(#emeraldPerimeterGlow)"
+                className="animate-perimeter-light"
+                style={{ ["--dash-start" as string]: -88 }}
+              />
+              <rect
+                x={inset}
+                y={inset}
+                width={rectDim}
+                height={rectDim}
+                rx={clampedRadius}
+                ry={clampedRadius}
+                pathLength={1000}
+                fill="none"
+                stroke="#6ee7b7"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeDasharray="28 972"
+                opacity="0.92"
+                filter="url(#emeraldPerimeterGlow)"
+                className="animate-perimeter-light"
+                style={{ ["--dash-start" as string]: -122 }}
+              />
+              <rect
+                x={inset}
+                y={inset}
+                width={rectDim}
+                height={rectDim}
+                rx={clampedRadius}
+                ry={clampedRadius}
+                pathLength={1000}
+                fill="none"
+                stroke="#ecfdf5"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeDasharray="8 992"
+                opacity="0.96"
+                filter="url(#emeraldPerimeterGlow)"
+                className="animate-perimeter-light"
+                style={{ ["--dash-start" as string]: -142 }}
+              />
+            </>
+          )}
         </svg>
 
-        {/* Occasional tiny sparkling accents near the border */}
-        {!prefersReducedMotion ? (
+        {/* Occasional delicate pinpoint light motes (never bulky star polygons) */}
+        {!prefersReducedMotion && (
           <>
-            <svg
+            <span
               aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute -top-1.5 right-9 z-30 h-3.5 w-3.5 text-emerald-500 animate-border-sparkle"
-            >
-              <path
-                fill="currentColor"
-                d="M12 1L14.3 9.7L23 12L14.3 14.3L12 23L9.7 14.3L1 12L9.7 9.7Z"
-              />
-            </svg>
-            <svg
+              className="pointer-events-none absolute -top-2 right-12 z-30 h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_2px_rgba(16,185,129,0.55)] animate-mote-a"
+            />
+            <span
               aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-11 -right-1.5 z-30 h-2.5 w-2.5 text-emerald-400 animate-border-sparkle-slow"
-            >
-              <path
-                fill="currentColor"
-                d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"
-              />
-            </svg>
-            <svg
+              className="pointer-events-none absolute bottom-12 -left-2 z-30 h-1 w-1 rounded-full bg-emerald-400 shadow-[0_0_7px_2px_rgba(52,211,153,0.5)] animate-mote-b"
+            />
+            <span
               aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute bottom-10 -left-1.5 z-30 h-3 w-3 text-emerald-500/90 animate-border-sparkle-delayed"
-            >
-              <path
-                fill="currentColor"
-                d="M12 1.5L14.1 9.9L22.5 12L14.1 14.1L12 22.5L9.9 14.1L1.5 12L9.9 9.9Z"
-              />
-            </svg>
+              className="pointer-events-none absolute top-16 -right-1.5 z-30 h-1 w-1 rounded-full bg-emerald-200 shadow-[0_0_6px_2px_rgba(16,185,129,0.45)] animate-mote-c"
+            />
           </>
-        ) : null}
+        )}
 
-        {/* Thin white frame + soft depth shadow */}
+        {/* Crisp white-bezel rounded-square photo container with refined depth shadow */}
         <div
-          className="relative z-10 h-full w-full p-[6px]"
-          style={{ borderRadius: "10.8%" }}
+          className="relative z-10 h-full w-full p-[2.5px]"
+          style={{ borderRadius: clampedRadius + 1.5 }}
         >
           <div
-            className="relative h-full w-full overflow-hidden border-[3px] border-white bg-[#f3efe7] ring-1 ring-[#e5dfd3]/90 shadow-[0_22px_48px_-18px_rgba(17,24,20,0.16),0_8px_20px_-10px_rgba(5,150,105,0.12)]"
-            style={{ borderRadius: "10.4%" }}
+            className="relative h-full w-full overflow-hidden border-[3px] border-white bg-[#f3efe7] shadow-[0_30px_60px_-24px_rgba(15,23,18,0.24),0_12px_28px_-16px_rgba(5,150,105,0.16)]"
+            style={{ borderRadius: clampedRadius - 1 }}
           >
             {!imageFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={resolvedSrc}
                 alt={`${ownerName} portrait`}
-                className="h-full w-full object-cover object-[center_20%] transition-all duration-700 ease-out group-hover:scale-[1.02]"
+                className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 onError={() => setImageFailed(true)}
               />
             ) : (
@@ -195,7 +250,7 @@ export function HeroPortraitFrame({
         </div>
       </div>
 
-      {/* Clean minimal name and location layout beneath portrait */}
+      {/* Clean minimal name and location caption */}
       <div className="mt-5 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800">
           <span

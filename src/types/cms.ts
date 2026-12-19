@@ -216,3 +216,39 @@ export interface LearningItem {
   created_at: string;
   updated_at: string;
 }
+
+export type InterestCategory =
+  | "anime"
+  | "music"
+  | "movies_series"
+  | "games"
+  | "books"
+  | "other";
+
+export interface SpotifyPlaylistSettings {
+  id: boolean;
+  title: string;
+  subtitle: string;
+  playlist_url: string;
+  artwork_media_id: string | null;
+  artwork_url: string;
+  is_published: boolean;
+  updated_at: string;
+  artwork_media?: MediaItem | null;
+}
+
+export interface PersonalInterestItem {
+  id: string;
+  title: string;
+  category: InterestCategory;
+  description: string;
+  cover_media_id: string | null;
+  cover_image_url: string;
+  external_url: string;
+  rating: number | null;
+  sort_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+  cover_media?: MediaItem | null;
+}

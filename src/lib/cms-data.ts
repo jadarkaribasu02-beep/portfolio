@@ -9,6 +9,7 @@ import type {
   MediaCategory,
   MediaItem,
   MediaItemEnriched,
+  PersonalInterestItem,
   Project,
   ProjectMediaLink,
   ProjectMediaRole,
@@ -16,6 +17,7 @@ import type {
   SiteProfile,
   SkillCategory,
   SkillItem,
+  SpotifyPlaylistSettings,
 } from "@/types/cms";
 
 const DEFAULT_OWNER_NAME = "Karibasu Jadar";
@@ -505,6 +507,129 @@ export async function checkExtensionTablesReady(): Promise<{
     "skills",
     "learning_items",
   ] as const;
+
+  if (!configured) {
+    return { ready: false, missingTables: [...tables], reason: "env_missing" };
+  }
+
+  const client = await getReadableClient(true);
+  if (!client) {
+    return { ready: false, missingTables: [...tables], reason: "env_missing" };
+  }
+
+  const missing: string[] = [];
+  await Promise.all(
+    tables.map(async (table) => {
+      const { error } = await client.from(table).select("*", { count: "exact", head: true });
+      if (error) missing.push(table);
+    })
+  );
+
+  return {
+    ready: missing.length === 0,
+    missingTables: missing,
+    reason: missing.length === 0 ? null : "tables_missing",
+  };
+}
+
+const DEFAULT_SPOTIFY_SETTINGS: SpotifyPlaylistSettings = {
+  id: true,
+  title: "Blur",
+  subtitle: "A collection of my favourite sounds.",
+  playlist_url: "",
+  artwork_media_id: null,
+  artwork_url: "",
+  is_published: true,
+  updated_at: new Date().toISOString(),
+  artwork_media: null,
+};
+
+export async function getSpotifyPlaylistSettings(options?: {
+  includeUnpublished?: boolean;
+}): Promise<SpotifyPlaylistSettings | null> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) {
+    return includeUnpublished ? DEFAULT_SPOTIFY_SETTINGS : DEFAULT_SPOTIFY_SETTINGS;
+  }
+
+  let query = client.from("spotify_playlist_settings").select("*").eq("id", true);
+  if (!includeUnpublished) {
+    query = query.eq("is_published", true);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error) {
+    return includeUnpublished ? DEFAULT_SPOTIFY_SETTINGS : null;
+  }
+  if (!data) {
+    return includeUnpublished ? DEFAULT_SPOTIFY_SETTINGS : null;
+  }
+
+  let artworkMedia: MediaItem | null = null;
+  if (data.artwork_media_id) {
+    const { data: mediaRow } = await client
+      .from("media_items")
+      .select("*")
+      .eq("id", data.artwork_media_id)
+      .maybeSingle();
+    artworkMedia = (mediaRow as MediaItem | null) ?? null;
+  }
+
+  return {
+    ...(data as SpotifyPlaylistSettings),
+    artwork_media: artworkMedia,
+  };
+}
+
+export async function getPersonalInterests(options?: {
+  includeUnpublished?: boolean;
+}): Promise<PersonalInterestItem[]> {
+  const includeUnpublished = Boolean(options?.includeUnpublished);
+  const client = await getReadableClient(includeUnpublished);
+  if (!client) return [];
+
+  let query = client
+    .from("personal_interests")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (!includeUnpublished) {
+    query = query.eq("is_published", true);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+
+  const rows = data as PersonalInterestItem[];
+  const mediaIds = Array.from(
+    new Set(rows.map((item) => item.cover_media_id).filter(Boolean) as string[])
+  );
+
+  let mediaMap = new Map<string, MediaItem>();
+  if (mediaIds.length > 0) {
+    const { data: mediaRows } = await client
+      .from("media_items")
+      .select("*")
+      .in("id", mediaIds);
+    mediaMap = new Map(((mediaRows ?? []) as MediaItem[]).map((m) => [m.id, m]));
+  }
+
+  return rows.map((item) => ({
+    ...item,
+    rating: item.rating !== null && item.rating !== undefined ? Number(item.rating) : null,
+    cover_media: item.cover_media_id ? mediaMap.get(item.cover_media_id) ?? null : null,
+  }));
+}
+
+export async function checkInterestsTablesReady(): Promise<{
+  ready: boolean;
+  missingTables: string[];
+  reason: "env_missing" | "tables_missing" | null;
+}> {
+  const { configured } = getSupabasePublicConfig();
+  const tables = ["spotify_playlist_settings", "personal_interests"] as const;
 
   if (!configured) {
     return { ready: false, missingTables: [...tables], reason: "env_missing" };

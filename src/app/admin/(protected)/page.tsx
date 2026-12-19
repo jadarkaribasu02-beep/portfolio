@@ -6,6 +6,7 @@ import {
   FileText,
   FolderKanban,
   HardDrive,
+  Heart,
   Images,
   Settings,
   Sparkles,
@@ -17,6 +18,7 @@ import {
   getEducationEntries,
   getLearningItems,
   getMediaItems,
+  getPersonalInterests,
   getProjects,
   getSkills,
 } from "@/lib/cms-data";
@@ -25,13 +27,14 @@ import { formatFileSize } from "@/lib/media-utils";
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const [media, albums, projects, skills, education, learning] = await Promise.all([
+  const [media, albums, projects, skills, education, learning, interests] = await Promise.all([
     getMediaItems({ includeUnpublished: true }),
     getAlbums({ includeUnpublished: true }),
     getProjects({ includeUnpublished: true }),
     getSkills({ includeUnpublished: true }),
     getEducationEntries({ includeUnpublished: true }),
     getLearningItems({ includeUnpublished: true }),
+    getPersonalInterests({ includeUnpublished: true }),
   ]);
 
   const totalBytes = media.reduce((sum, item) => sum + (item.file_size || 0), 0);
@@ -147,6 +150,20 @@ export default async function AdminOverviewPage() {
           </h2>
           <p className="mt-1 text-xs text-neutral-600">
             {skills.length} published &amp; draft skills — add new languages, frameworks, and tools without code changes.
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/interests"
+          className="group rounded-2xl border border-[#e7e2d8] bg-white p-5 hover:border-emerald-400 transition"
+        >
+          <Heart className="w-6 h-6 text-emerald-700 mb-3" />
+          <h2 className="text-base font-semibold text-neutral-900 flex items-center justify-between">
+            Things I Love
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-1 transition" />
+          </h2>
+          <p className="mt-1 text-xs text-neutral-600">
+            {interests.length} personal picks &amp; Spotify playlist &ldquo;Blur&rdquo; — manage artwork, ratings, and links.
           </p>
         </Link>
 
