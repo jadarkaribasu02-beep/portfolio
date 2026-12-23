@@ -177,7 +177,7 @@ export function AboutSection({
               className="lg:col-span-5 space-y-6"
             >
               {/* Education Card */}
-              <div className="fantasy-glass rounded-3xl p-6 space-y-4">
+              <div className="fantasy-glass rounded-3xl p-6 space-y-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200/90">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2f5db8]">
                   <GraduationCap className="w-4 h-4 text-[#7c5cc4]" />
                   Education
@@ -236,7 +236,7 @@ export function AboutSection({
               </div>
 
               {/* Current Focus & Active Learning Card */}
-              <div className="fantasy-glass rounded-3xl p-6 space-y-4">
+              <div className="fantasy-glass rounded-3xl p-6 space-y-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200/90">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2f5db8]">
                     <Compass className="w-4 h-4 text-[#db6ba3]" />

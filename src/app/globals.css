@@ -208,6 +208,8 @@ body {
   .animate-golden-orbit-a,
   .animate-golden-orbit-b,
   .animate-golden-aura,
+  .animate-golden-sweep,
+  .animate-golden-glint,
   .animate-golden-spark-a,
   .animate-golden-spark-b,
   .animate-golden-spark-c,
@@ -327,6 +329,21 @@ body {
     0 0 36px rgba(255, 232, 185, 0.28);
 }
 
+@property --golden-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes goldenBorderSweep {
+  from {
+    --golden-angle: 0deg;
+  }
+  to {
+    --golden-angle: 360deg;
+  }
+}
+
 @keyframes goldenOrbitDash {
   from {
     stroke-dashoffset: var(--orbit-start, 0);
@@ -348,12 +365,12 @@ body {
 @keyframes goldenAuraBreath {
   0%,
   100% {
-    opacity: 0.62;
-    transform: scale(0.99);
+    opacity: 0.72;
+    transform: scale(0.985);
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.025);
+    opacity: 1;
+    transform: scale(1.03);
   }
 }
 
@@ -361,16 +378,36 @@ body {
   0%,
   100% {
     opacity: 0;
-    transform: translateY(0px) scale(0.45);
+    transform: translateY(0px) scale(0.4);
   }
-  42% {
-    opacity: 0.95;
-    transform: translateY(-4px) scale(1.05);
+  40% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1.15);
   }
-  72% {
-    opacity: 0.25;
-    transform: translateY(-8px) scale(0.75);
+  70% {
+    opacity: 0.3;
+    transform: translateY(-9px) scale(0.75);
   }
+}
+
+@keyframes goldenSparkleTwinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: rotate(45deg) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1.15);
+  }
+}
+
+.animate-golden-sweep {
+  animation: goldenBorderSweep 4.2s linear infinite;
+}
+
+.animate-golden-glint {
+  animation: goldenSparkleTwinkle 3.8s ease-in-out infinite;
 }
 
 @keyframes petalDriftA {

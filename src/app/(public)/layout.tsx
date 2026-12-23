@@ -19,7 +19,7 @@ export default async function PublicLayout({
           ownerName={profile.owner_name}
           avatarUrl={profile.avatar_media?.public_url ?? null}
         />
-        <main className="flex-1 relative z-10">{children}</main>
+        <main className="flex-1 relative">{children}</main>
         <PublicFooter profile={profile} />
       </div>
     </SmoothScrollProvider>

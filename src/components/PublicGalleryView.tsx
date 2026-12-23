@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Camera,
   FileText,
@@ -42,6 +43,7 @@ export function PublicGalleryView({
   const [selectedType, setSelectedType] = useState<"all" | MediaType>("all");
   const [search, setSearch] = useState("");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -201,10 +203,18 @@ export function PublicGalleryView({
       ) : (
         <div className="masonry-grid">
           {filteredItems.map((item, idx) => (
-            <article
+            <motion.article
               key={item.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.44,
+                delay: prefersReducedMotion ? 0 : Math.min((idx % 4) * 0.055, 0.22),
+                ease: [0.22, 1, 0.36, 1],
+              }}
               onClick={() => setLightboxIdx(idx)}
-              className="masonry-item fantasy-card group relative cursor-pointer overflow-hidden rounded-2xl animate-fade-in"
+              className="masonry-item fantasy-card group relative cursor-pointer overflow-hidden rounded-2xl hover:-translate-y-1"
             >
               {item.media_type === "image" ? (
                 <div className="relative overflow-hidden bg-gradient-to-br from-sky-100/70 via-purple-50/70 to-pink-100/70">
@@ -312,7 +322,7 @@ export function PublicGalleryView({
                   )}
                 </div>
               )}
-            </article>
+            </motion.article>
           ))}
         </div>
       )}

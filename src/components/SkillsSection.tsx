@@ -181,19 +181,20 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                             <motion.div
                               layout="position"
                               key={skill.id}
-                              initial={{ opacity: 0, y: 12 }}
-                              animate={{ opacity: 1, y: 0 }}
+                              initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
+                              whileInView={{ opacity: 1, y: 0, scale: 1 }}
                               exit={{ opacity: 0, y: -6 }}
+                              viewport={{ once: true, amount: 0.08 }}
                               transition={{
-                                duration: 0.34,
-                                delay: Math.min(idx * 0.045, 0.36),
+                                duration: prefersReducedMotion ? 0 : 0.36,
+                                delay: prefersReducedMotion ? 0 : Math.min((idx % 4) * 0.055, 0.24),
                                 ease: [0.22, 1, 0.36, 1],
                               }}
-                              className="group fantasy-card rounded-2xl p-4 hover:-translate-y-0.5"
+                              className="group fantasy-card rounded-2xl p-4 hover:-translate-y-1"
                             >
                               <div className="flex items-start justify-between gap-2.5">
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100/80 via-white/85 to-pink-100/75 border border-white/90 text-[#2f5db8] group-hover:from-amber-100/85 group-hover:to-pink-100/80 transition">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100/80 via-white/85 to-pink-100/75 border border-white/90 text-[#2f5db8] group-hover:from-amber-100/85 group-hover:to-pink-100/80 group-hover:scale-105 transition-all duration-200">
                                     <SkillIcon className="w-4 h-4" />
                                   </span>
                                   <div className="min-w-0">

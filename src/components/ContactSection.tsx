@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   Check,
@@ -23,6 +23,7 @@ interface ContactSectionProps {
 }
 
 export function ContactSection({ profile, deliveryConfigured }: ContactSectionProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -117,10 +118,10 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
       className="scroll-mt-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
     >
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: true, amount: 0.14 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -142,7 +143,13 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Contact Info & Social Links from CMS Settings */}
-          <div className="lg:col-span-5 fantasy-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.48, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 fantasy-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6"
+          >
             <div className="space-y-2">
               <h3 className="text-lg font-semibold text-[#172342]">
                 Let&rsquo;s build something meaningful
@@ -154,7 +161,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
 
             <div className="space-y-3">
               {/* Email */}
-              <div className="fantasy-glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div className="fantasy-glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/80">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/85 border border-white/95 text-[#2f5db8]">
                     <Mail className="w-4 h-4" />
@@ -194,7 +201,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
               </div>
 
               {/* GitHub */}
-              <div className="fantasy-glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div className="fantasy-glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/80">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/85 border border-white/95 text-[#7c5cc4]">
                     <Github className="w-4 h-4" />
@@ -225,7 +232,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
               </div>
 
               {/* LinkedIn */}
-              <div className="fantasy-glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div className="fantasy-glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300/80">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/85 border border-white/95 text-[#c64f95]">
                     <Linkedin className="w-4 h-4" />
@@ -255,10 +262,14 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Contact Message Form */}
-          <form
+          <motion.form
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             onSubmit={handleSubmit}
             className="lg:col-span-7 fantasy-glass rounded-3xl p-6 sm:p-7 space-y-4"
           >
@@ -361,7 +372,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
               <button
                 type="submit"
                 disabled={sending}
-                className="fantasy-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold disabled:opacity-50 transition"
+                className="fantasy-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold hover:-translate-y-0.5 disabled:opacity-50 transition-all duration-200"
               >
                 {sending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -380,7 +391,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                 </a>
               )}
             </div>
-          </form>
+          </motion.form>
         </div>
       </motion.div>
     </section>
