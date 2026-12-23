@@ -9,7 +9,7 @@ interface Particle {
   vy: number;
   radius: number;
   alpha: number;
-  tone: "emerald" | "mint" | "neutral";
+  tone: "gold" | "white" | "blush";
 }
 
 export function HeroParticles() {
@@ -33,18 +33,17 @@ export function HeroParticles() {
     let lastDraw = 0;
 
     const createParticles = (w: number, h: number): Particle[] => {
-      // Keep mobile ultra-lightweight or skip density on narrow screens
       if (w < 640) return [];
-      const count = w < 1024 ? 11 : 18;
-      const tones: Particle["tone"][] = ["emerald", "mint", "neutral"];
+      const count = w < 1024 ? 14 : 26;
+      const tones: Particle["tone"][] = ["gold", "white", "blush"];
 
       return Array.from({ length: count }, (_, idx) => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.24,
-        vy: (Math.random() - 0.5) * 0.2,
-        radius: 1.0 + Math.random() * 1.15,
-        alpha: 0.12 + Math.random() * 0.14,
+        vx: (Math.random() - 0.5) * 0.2,
+        vy: -0.06 - Math.random() * 0.16,
+        radius: 0.9 + Math.random() * 1.4,
+        alpha: 0.28 + Math.random() * 0.36,
         tone: tones[idx % tones.length],
       }));
     };
@@ -95,33 +94,23 @@ export function HeroParticles() {
         if (p.y < -12) p.y = height + 12;
         if (p.y > height + 12) p.y = -12;
 
-        // Subtle connecting hairline between close pairs
-        for (let j = i + 1; j < particles.length; j += 1) {
-          const q = particles[j];
-          const dx = p.x - q.x;
-          const dy = p.y - q.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 118) {
-            const lineAlpha = (1 - dist / 118) * 0.075;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(16, 185, 129, ${lineAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.8;
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.stroke();
-          }
-        }
-
         ctx.beginPath();
-        if (p.tone === "emerald") {
-          ctx.fillStyle = `rgba(5, 150, 105, ${p.alpha.toFixed(3)})`;
-        } else if (p.tone === "mint") {
-          ctx.fillStyle = `rgba(52, 211, 153, ${p.alpha.toFixed(3)})`;
+        if (p.tone === "gold") {
+          ctx.fillStyle = `rgba(255, 224, 122, ${p.alpha.toFixed(3)})`;
+          ctx.shadowColor = "rgba(255, 214, 102, 0.7)";
+          ctx.shadowBlur = 7;
+        } else if (p.tone === "white") {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(p.alpha * 0.92).toFixed(3)})`;
+          ctx.shadowColor = "rgba(255, 255, 255, 0.55)";
+          ctx.shadowBlur = 5;
         } else {
-          ctx.fillStyle = `rgba(148, 142, 132, ${(p.alpha * 0.78).toFixed(3)})`;
+          ctx.fillStyle = `rgba(255, 200, 228, ${(p.alpha * 0.85).toFixed(3)})`;
+          ctx.shadowColor = "rgba(249, 168, 212, 0.5)";
+          ctx.shadowBlur = 5;
         }
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
       }
     };
 
@@ -138,7 +127,7 @@ export function HeroParticles() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 hidden sm:block h-full w-full"
+      className="pointer-events-none absolute inset-0 z-[1] hidden sm:block h-full w-full"
     />
   );
 }

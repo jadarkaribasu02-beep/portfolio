@@ -128,33 +128,33 @@ export default async function HomePage() {
           <RevealOnScroll className="space-y-6">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
+                <span className="text-xs font-mono-meta uppercase tracking-wider fantasy-section-kicker">
                   Engineering Showcase
                 </span>
-                <h2 className="font-display text-3xl sm:text-4xl text-neutral-900 mt-1">
+                <h2 className="font-display text-3xl sm:text-4xl text-[#172342] mt-1">
                   Featured Projects
                 </h2>
               </div>
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2b62cb] hover:text-[#1d4ca6] transition"
               >
                 All Projects <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
             {featuredProjects.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-[#dfd9cd] bg-white p-10 text-center">
-                <FolderKanban className="w-9 h-9 text-emerald-600 mx-auto mb-3" />
-                <p className="text-base font-semibold text-neutral-900">
+              <div className="fantasy-glass rounded-3xl border-dashed border-white/90 p-10 text-center">
+                <FolderKanban className="w-9 h-9 text-[#5c6be2] mx-auto mb-3" />
+                <p className="text-base font-semibold text-[#172342]">
                   No projects published yet
                 </p>
-                <p className="text-sm text-neutral-500 mt-1 max-w-md mx-auto">
+                <p className="text-sm text-[#4f6084] mt-1 max-w-md mx-auto">
                   Create your projects in the Admin Studio and attach screenshots, demo videos, and documentation.
                 </p>
                 <Link
                   href="/admin/projects"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white"
+                  className="fantasy-btn-primary mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition"
                 >
                   <UploadCloud className="w-4 h-4" /> Add Projects in Admin
                 </Link>
@@ -164,11 +164,11 @@ export default async function HomePage() {
                 {featuredProjects.map((project) => (
                   <article
                     key={project.id}
-                    className="group rounded-3xl border border-[#e7e2d8] bg-white overflow-hidden shadow-2xs hover:shadow-lg transition flex flex-col"
+                    className="group fantasy-card rounded-3xl overflow-hidden hover:-translate-y-1 flex flex-col"
                   >
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="block aspect-[16/9] bg-[#f3efe8] overflow-hidden relative"
+                      className="block aspect-[16/9] bg-gradient-to-br from-sky-100 via-purple-50 to-pink-100 overflow-hidden relative"
                     >
                       {project.cover_media?.public_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -179,11 +179,11 @@ export default async function HomePage() {
                           className="h-full w-full object-cover group-hover:scale-[1.03] transition duration-500"
                         />
                       ) : (
-                        <div className="h-full w-full flex items-center justify-center text-neutral-400">
+                        <div className="h-full w-full flex items-center justify-center text-[#7c5cc4]/50">
                           <FolderKanban className="w-10 h-10" />
                         </div>
                       )}
-                      <span className="absolute top-3 left-3 rounded-full bg-white/90 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-neutral-800">
+                      <span className="absolute top-3 left-3 rounded-full bg-white/86 border border-white/90 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-[#1e325c] shadow-2xs">
                         {project.category_label}
                       </span>
                     </Link>
@@ -191,12 +191,12 @@ export default async function HomePage() {
                     <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                       <div>
                         <Link href={`/projects/${project.slug}`}>
-                          <h3 className="text-xl font-semibold text-neutral-900 group-hover:text-emerald-700 transition">
+                          <h3 className="text-xl font-semibold text-[#172342] group-hover:text-[#2b62cb] transition">
                             {project.title}
                           </h3>
                         </Link>
                         {project.tagline && (
-                          <p className="mt-1.5 text-sm text-neutral-600 line-clamp-2">
+                          <p className="mt-1.5 text-sm text-[#43557a] line-clamp-2">
                             {project.tagline}
                           </p>
                         )}
@@ -206,7 +206,7 @@ export default async function HomePage() {
                             {project.tech_stack.slice(0, 6).map((tech) => (
                               <span
                                 key={tech}
-                                className="rounded-md bg-[#faf8f5] border border-[#e7e2d8] px-2.5 py-0.5 text-[11px] font-mono-meta text-neutral-700"
+                                className="rounded-md bg-white/70 border border-white/90 px-2.5 py-0.5 text-[11px] font-mono-meta text-[#2b3f66]"
                               >
                                 {tech}
                               </span>
@@ -215,21 +215,21 @@ export default async function HomePage() {
                         )}
                       </div>
 
-                      <div className="pt-3 border-t border-[#efeae0] flex items-center justify-between gap-3">
+                      <div className="pt-3 border-t border-white/75 flex items-center justify-between gap-3">
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2b62cb] hover:text-[#1d4ca6] transition"
                         >
                           Explore Project Media ({project.media_links.length}){" "}
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
-                        <div className="flex items-center gap-3 text-neutral-600">
+                        <div className="flex items-center gap-3 text-[#43557a]">
                           {project.github_url && (
                             <a
                               href={project.github_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="hover:text-neutral-900"
+                              className="hover:text-[#172342] transition"
                               title="GitHub Repository"
                             >
                               <Github className="w-4 h-4" />
@@ -240,7 +240,7 @@ export default async function HomePage() {
                               href={project.live_demo_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="hover:text-neutral-900"
+                              className="hover:text-[#172342] transition"
                               title="Live Demo"
                             >
                               <Globe className="w-4 h-4" />
@@ -274,16 +274,16 @@ export default async function HomePage() {
             <RevealOnScroll className="space-y-6" delay={0.04}>
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
+                  <span className="text-xs font-mono-meta uppercase tracking-wider fantasy-section-kicker">
                     Curated Archive
                   </span>
-                  <h2 className="font-display text-3xl sm:text-4xl text-neutral-900 mt-1">
+                  <h2 className="font-display text-3xl sm:text-4xl text-[#172342] mt-1">
                     Gallery Highlights
                   </h2>
                 </div>
                 <Link
                   href="/gallery"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2b62cb] hover:text-[#1d4ca6] transition"
                 >
                   Full Gallery <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
@@ -306,24 +306,24 @@ export default async function HomePage() {
           <RevealOnScroll>
             <Link
               href="/achievements"
-              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-[#e7e2d8] bg-white p-6 sm:p-7 shadow-2xs transition hover:border-emerald-300/80 hover:shadow-sm"
+              className="group fantasy-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl p-6 sm:p-7 hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100/90 via-pink-50 to-sky-100/90 border border-white/90 text-[#c47d10] shadow-2xs">
                   <Award className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="font-display text-2xl sm:text-3xl text-neutral-900">
+                  <h2 className="font-display text-2xl sm:text-3xl text-[#172342]">
                     Certificates &amp; Documentation
                   </h2>
-                  <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">
+                  <p className="text-xs sm:text-sm text-[#43557a] mt-0.5">
                     {certificateMedia.length > 0
                       ? `${certificateMedia.length} published certificate${certificateMedia.length === 1 ? "" : "s"} & document${certificateMedia.length === 1 ? "" : "s"} ready to preview.`
                       : "Verified certificates, awards, and technical documents published from Admin Studio."}
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-emerald-700 group-hover:text-emerald-800">
+              <span className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[#2b62cb] group-hover:text-[#1d4ca6] transition">
                 View Certificates
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>

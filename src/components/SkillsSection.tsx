@@ -68,10 +68,10 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
         {/* Header & Category Filter */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-mono-meta uppercase tracking-wider text-emerald-700">
+            <span className="text-xs font-mono-meta uppercase tracking-wider fantasy-section-kicker">
               Technical Capabilities
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl text-neutral-900 mt-1">
+            <h2 className="font-display text-3xl sm:text-4xl text-[#172342] mt-1">
               Skills &amp; Technologies
             </h2>
           </div>
@@ -84,15 +84,15 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                   onClick={() => setSelectedCategoryId("all")}
                   className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium border transition ${
                     selectedCategoryId === "all"
-                      ? "text-white border-neutral-900"
-                      : "bg-white text-neutral-700 border-[#e7e2d8] hover:border-emerald-300"
+                      ? "text-white border-transparent"
+                      : "bg-white/65 backdrop-blur-md text-[#2b3f66] border-white/85 hover:border-amber-300/90"
                   }`}
                 >
                   {selectedCategoryId === "all" && (
                     <motion.span
                       layoutId="skills-active-pill"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-full bg-neutral-900"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] shadow-[0_6px_16px_-6px_rgba(47,93,184,0.45)]"
                     />
                   )}
                   <span className="relative z-10">All ({skills.length})</span>
@@ -107,15 +107,15 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                       onClick={() => setSelectedCategoryId(category.id)}
                       className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium border transition ${
                         active
-                          ? "text-white border-neutral-900"
-                          : "bg-white text-neutral-700 border-[#e7e2d8] hover:border-emerald-300"
+                          ? "text-white border-transparent"
+                          : "bg-white/65 backdrop-blur-md text-[#2b3f66] border-white/85 hover:border-amber-300/90"
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="skills-active-pill"
                           transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                          className="absolute inset-0 rounded-full bg-neutral-900"
+                          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] shadow-[0_6px_16px_-6px_rgba(47,93,184,0.45)]"
                         />
                       )}
                       <span className="relative z-10">
@@ -131,12 +131,12 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
 
         {/* Empty State */}
         {skills.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#dcd5c7] bg-white/80 p-10 text-center">
-            <Sparkles className="w-8 h-8 text-emerald-600 mx-auto mb-3" />
-            <p className="text-base font-semibold text-neutral-900">
+          <div className="fantasy-glass rounded-3xl border-dashed border-white/90 p-10 text-center">
+            <Sparkles className="w-8 h-8 text-amber-500 mx-auto mb-3" />
+            <p className="text-base font-semibold text-[#172342]">
               No skills published yet
             </p>
-            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+            <p className="text-xs sm:text-sm text-[#4f6084] mt-1">
               Add programming languages, frameworks, databases, and tools in Admin Studio → Skills &amp; Categories.
             </p>
           </div>
@@ -156,19 +156,19 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                   <div key={category.id} className="space-y-3.5">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100/90 via-white/80 to-purple-100/90 border border-white/90 text-[#2f5db8] shadow-2xs">
                           <CatIcon className="w-4 h-4" />
                         </span>
                         <div>
-                          <h3 className="text-base font-semibold text-neutral-900">
+                          <h3 className="text-base font-semibold text-[#172342]">
                             {category.name}
                           </h3>
                           {category.description && (
-                            <p className="text-xs text-neutral-500">{category.description}</p>
+                            <p className="text-xs text-[#55668c]">{category.description}</p>
                           )}
                         </div>
                       </div>
-                      <span className="text-xs font-mono-meta text-neutral-400">
+                      <span className="text-xs font-mono-meta text-[#5b6d92]">
                         {items.length}
                       </span>
                     </div>
@@ -189,25 +189,25 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                                 delay: Math.min(idx * 0.045, 0.36),
                                 ease: [0.22, 1, 0.36, 1],
                               }}
-                              className="group rounded-2xl border border-[#e7e2d8] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
+                              className="group fantasy-card rounded-2xl p-4 hover:-translate-y-0.5"
                             >
                               <div className="flex items-start justify-between gap-2.5">
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#faf8f5] border border-[#e7e2d8] text-emerald-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 transition">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100/80 via-white/85 to-pink-100/75 border border-white/90 text-[#2f5db8] group-hover:from-amber-100/85 group-hover:to-pink-100/80 transition">
                                     <SkillIcon className="w-4 h-4" />
                                   </span>
                                   <div className="min-w-0">
-                                    <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-900 max-w-full">
+                                    <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#172342] max-w-full">
                                       <span className="truncate">{skill.name}</span>
                                       {skill.is_featured && (
                                         <Sparkles
                                           aria-label="Featured skill"
-                                          className="w-3 h-3 text-emerald-500 shrink-0"
+                                          className="w-3 h-3 text-amber-500 shrink-0"
                                         />
                                       )}
                                     </p>
                                     {skill.description && (
-                                      <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
+                                      <p className="text-xs text-[#4f6084] line-clamp-1 mt-0.5">
                                         {skill.description}
                                       </p>
                                     )}
@@ -215,7 +215,7 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                                 </div>
 
                                 {skill.proficiency_level && (
-                                  <span className="shrink-0 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 text-[10px] font-medium text-emerald-800">
+                                  <span className="shrink-0 rounded-full border border-amber-200/85 bg-amber-50/80 px-2.5 py-0.5 text-[10px] font-medium text-amber-900">
                                     {skill.proficiency_level}
                                   </span>
                                 )}

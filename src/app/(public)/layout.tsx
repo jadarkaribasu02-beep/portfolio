@@ -14,12 +14,12 @@ export default async function PublicLayout({
 
   return (
     <SmoothScrollProvider>
-      <div className="min-h-screen flex flex-col bg-[#faf8f5]">
+      <div className="fantasy-page-bg min-h-screen flex flex-col text-[#172342] relative overflow-x-clip">
         <PublicHeader
           ownerName={profile.owner_name}
           avatarUrl={profile.avatar_media?.public_url ?? null}
         />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 relative z-10">{children}</main>
         <PublicFooter profile={profile} />
       </div>
     </SmoothScrollProvider>

@@ -74,7 +74,7 @@ export function MediaLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-neutral-950/95 text-white backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col lg:flex-row bg-[#131d3b]/90 text-white backdrop-blur-xl"
       role="dialog"
       aria-modal="true"
       aria-label={current.title}

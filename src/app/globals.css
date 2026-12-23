@@ -9,6 +9,20 @@
   --border-subtle: #e7e2d8;
   --accent-primary: #059669;
   --accent-soft: #ecfdf5;
+
+  /* Cinematic fantasy theme tokens (used by public portfolio) */
+  --fantasy-sky-deep: #1e4ea8;
+  --fantasy-sky-mid: #3f82e6;
+  --fantasy-sky-soft: #cbe4ff;
+  --fantasy-lavender: #dfd4fa;
+  --fantasy-pink: #f8d4e6;
+  --fantasy-peach: #fde6d2;
+  --fantasy-gold: #ffd466;
+  --fantasy-gold-bright: #fff3b0;
+  --fantasy-gold-warm: #f59e0b;
+  --fantasy-ink: #172342;
+  --fantasy-ink-soft: #3c4d70;
+  --fantasy-ink-muted: #5a6a8c;
 }
 
 html {
@@ -190,9 +204,260 @@ body {
   .animate-eq-bar-1,
   .animate-eq-bar-2,
   .animate-eq-bar-3,
-  .animate-eq-bar-4 {
+  .animate-eq-bar-4,
+  .animate-golden-orbit-a,
+  .animate-golden-orbit-b,
+  .animate-golden-aura,
+  .animate-golden-spark-a,
+  .animate-golden-spark-b,
+  .animate-golden-spark-c,
+  .animate-petal-a,
+  .animate-petal-b,
+  .animate-petal-c {
     animation: none;
   }
+}
+
+/* =====================================================================
+   Cinematic Fantasy Global Surfaces & Animations (Public Portfolio)
+   ===================================================================== */
+
+.fantasy-page-bg {
+  background-color: #eef3ff;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 12% 18%, rgba(203, 228, 255, 0.9) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 50% at 88% 26%, rgba(227, 214, 252, 0.82) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 55% at 22% 58%, rgba(251, 222, 237, 0.72) 0%, transparent 64%),
+    radial-gradient(ellipse 70% 52% at 85% 68%, rgba(254, 232, 210, 0.74) 0%, transparent 62%),
+    radial-gradient(ellipse 90% 55% at 50% 94%, rgba(212, 232, 255, 0.78) 0%, transparent 65%),
+    linear-gradient(180deg, #dfeeff 0%, #ebe5fb 28%, #fae9f2 55%, #fef1e4 78%, #e4efff 100%);
+  background-attachment: fixed;
+}
+
+@media (max-width: 768px) {
+  /* Fixed backgrounds can jank on mobile browsers */
+  .fantasy-page-bg {
+    background-attachment: scroll;
+  }
+}
+
+.fantasy-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(246, 249, 255, 0.58) 55%,
+    rgba(253, 244, 250, 0.62) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 18px 46px -26px rgba(40, 68, 138, 0.22),
+    0 4px 16px -8px rgba(155, 118, 200, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.fantasy-glass-soft {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(240, 246, 255, 0.48) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 22px -18px rgba(40, 68, 138, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+}
+
+.fantasy-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(247, 249, 255, 0.64) 60%,
+    rgba(255, 246, 251, 0.68) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 16px 40px -26px rgba(34, 62, 132, 0.24),
+    0 4px 14px -8px rgba(168, 128, 208, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.fantasy-card:hover {
+  border-color: rgba(255, 218, 122, 0.88);
+  box-shadow:
+    0 24px 48px -26px rgba(34, 62, 132, 0.28),
+    0 0 0 1px rgba(255, 224, 130, 0.42),
+    0 12px 30px -18px rgba(245, 180, 75, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.fantasy-section-kicker {
+  color: #2f5db8;
+}
+
+.fantasy-btn-primary {
+  background: linear-gradient(125deg, #2b62cb 0%, #5c6be2 52%, #b565a7 100%);
+  color: #ffffff;
+  box-shadow:
+    0 10px 24px -10px rgba(47, 93, 184, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.fantasy-btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 28px -10px rgba(47, 93, 184, 0.52),
+    0 0 16px -4px rgba(255, 214, 102, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.fantasy-hero-name-shadow {
+  text-shadow:
+    0 2px 18px rgba(24, 52, 120, 0.36),
+    0 1px 3px rgba(24, 52, 120, 0.42),
+    0 0 36px rgba(255, 232, 185, 0.28);
+}
+
+@keyframes goldenOrbitDash {
+  from {
+    stroke-dashoffset: var(--orbit-start, 0);
+  }
+  to {
+    stroke-dashoffset: calc(var(--orbit-start, 0) - 1000);
+  }
+}
+
+@keyframes goldenOrbitDashSlow {
+  from {
+    stroke-dashoffset: var(--orbit-start, 0);
+  }
+  to {
+    stroke-dashoffset: calc(var(--orbit-start, 0) + 1000);
+  }
+}
+
+@keyframes goldenAuraBreath {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.99);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes goldenSparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(0px) scale(0.45);
+  }
+  42% {
+    opacity: 0.95;
+    transform: translateY(-4px) scale(1.05);
+  }
+  72% {
+    opacity: 0.25;
+    transform: translateY(-8px) scale(0.75);
+  }
+}
+
+@keyframes petalDriftA {
+  0% {
+    transform: translate3d(-4vw, -8vh, 0) rotate(0deg) rotateX(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(26vw, 108vh, 0) rotate(320deg) rotateX(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petalDriftB {
+  0% {
+    transform: translate3d(6vw, -10vh, 0) rotate(25deg) rotateY(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-22vw, 110vh, 0) rotate(-290deg) rotateY(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petalDriftC {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(-18deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(18vw, 106vh, 0) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+.animate-golden-orbit-a {
+  animation: goldenOrbitDash 6.2s linear infinite;
+}
+
+.animate-golden-orbit-b {
+  animation: goldenOrbitDashSlow 8.8s linear infinite;
+}
+
+.animate-golden-aura {
+  animation: goldenAuraBreath 5.2s ease-in-out infinite;
+}
+
+.animate-golden-spark-a {
+  animation: goldenSparkle 4.6s ease-in-out infinite;
+}
+
+.animate-golden-spark-b {
+  animation: goldenSparkle 5.8s ease-in-out 1.8s infinite;
+}
+
+.animate-golden-spark-c {
+  animation: goldenSparkle 6.4s ease-in-out 3.1s infinite;
+}
+
+.animate-petal-a {
+  animation: petalDriftA var(--petal-duration, 18s) linear var(--petal-delay, 0s) infinite;
+}
+
+.animate-petal-b {
+  animation: petalDriftB var(--petal-duration, 21s) linear var(--petal-delay, 0s) infinite;
+}
+
+.animate-petal-c {
+  animation: petalDriftC var(--petal-duration, 24s) linear var(--petal-delay, 0s) infinite;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -80,8 +80,8 @@ export function PublicGalleryView({
               onClick={() => setSelectedCategory("all")}
               className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium border transition ${
                 selectedCategory === "all"
-                  ? "bg-neutral-900 text-white border-neutral-900 shadow-2xs"
-                  : "bg-white text-neutral-700 border-[#e7e2d8] hover:border-neutral-400"
+                  ? "bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] text-white border-transparent shadow-xs"
+                  : "bg-white/65 backdrop-blur-md text-[#2b3f66] border-white/85 hover:border-amber-300/90"
               }`}
             >
               All ({items.length})
@@ -98,13 +98,13 @@ export function PublicGalleryView({
                   onClick={() => setSelectedCategory(cat.slug)}
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium border transition ${
                     active
-                      ? "bg-neutral-900 text-white border-neutral-900 shadow-2xs"
-                      : "bg-white text-neutral-700 border-[#e7e2d8] hover:border-neutral-400"
+                      ? "bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] text-white border-transparent shadow-xs"
+                      : "bg-white/65 backdrop-blur-md text-[#2b3f66] border-white/85 hover:border-amber-300/90"
                   }`}
                 >
                   <span
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: active ? "#A5B4FC" : cat.color }}
+                    style={{ backgroundColor: active ? "#ffe596" : cat.color }}
                   />
                   {cat.name} ({count})
                 </button>
@@ -114,13 +114,13 @@ export function PublicGalleryView({
 
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#6c7da3] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search moments, events, projects, tags..."
-                className="w-full rounded-full border border-[#e7e2d8] bg-white pl-10 pr-4 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-full border border-white/85 bg-white/70 backdrop-blur-md pl-10 pr-4 py-2 text-sm text-[#172342] placeholder:text-[#7182a6] focus:border-[#4b7be5] focus:bg-white/90 focus:outline-none"
               />
             </div>
 
@@ -129,7 +129,7 @@ export function PublicGalleryView({
                 <select
                   value={selectedAlbum}
                   onChange={(e) => setSelectedAlbum(e.target.value)}
-                  className="rounded-full border border-[#e7e2d8] bg-white px-3.5 py-2 text-xs sm:text-sm text-neutral-700"
+                  className="rounded-full border border-white/85 bg-white/70 backdrop-blur-md px-3.5 py-2 text-xs sm:text-sm text-[#2b3f66]"
                 >
                   <option value="all">All Albums</option>
                   {albums.map((album) => (
@@ -140,7 +140,7 @@ export function PublicGalleryView({
                 </select>
               )}
 
-              <div className="inline-flex rounded-full border border-[#e7e2d8] bg-white p-1">
+              <div className="inline-flex rounded-full border border-white/85 bg-white/65 backdrop-blur-md p-1">
                 {(
                   [
                     { key: "all", label: "All" },
@@ -155,8 +155,8 @@ export function PublicGalleryView({
                     onClick={() => setSelectedType(tab.key)}
                     className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                       selectedType === tab.key
-                        ? "bg-indigo-600 text-white"
-                        : "text-neutral-600 hover:text-neutral-900"
+                        ? "bg-gradient-to-r from-[#2b62cb] to-[#6366d1] text-white"
+                        : "text-[#43557a] hover:text-[#172342]"
                     }`}
                   >
                     {tab.label}
@@ -170,16 +170,16 @@ export function PublicGalleryView({
 
       {/* Masonry Grid */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#dcd5c7] bg-white/80 py-16 px-6 text-center max-w-2xl mx-auto">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-4">
+        <div className="fantasy-glass rounded-3xl border-dashed border-white/90 py-16 px-6 text-center max-w-2xl mx-auto">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 via-purple-100 to-pink-100 border border-white/90 text-[#2f5db8] mb-4">
             <Camera className="w-7 h-7" />
           </div>
-          <h3 className="text-xl font-semibold text-neutral-900">{emptyTitle}</h3>
-          <p className="mt-2 text-sm text-neutral-600 leading-relaxed">{emptySubtitle}</p>
+          <h3 className="text-xl font-semibold text-[#172342]">{emptyTitle}</h3>
+          <p className="mt-2 text-sm text-[#43557a] leading-relaxed">{emptySubtitle}</p>
           {items.length === 0 ? (
             <Link
               href="/admin/media"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 shadow-xs transition"
+              className="fantasy-btn-primary mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition"
             >
               <UploadCloud className="w-4 h-4" /> Open Media CMS
             </Link>
@@ -192,9 +192,9 @@ export function PublicGalleryView({
                 setSelectedType("all");
                 setSearch("");
               }}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#dfd9cd] bg-white px-4 py-2 text-xs font-semibold text-neutral-800"
+              className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/80 px-4 py-2 text-xs font-semibold text-[#172342]"
             >
-              <Sparkles className="w-3.5 h-3.5" /> Reset Filters
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Reset Filters
             </button>
           )}
         </div>
@@ -204,10 +204,10 @@ export function PublicGalleryView({
             <article
               key={item.id}
               onClick={() => setLightboxIdx(idx)}
-              className="masonry-item group relative cursor-pointer overflow-hidden rounded-2xl border border-[#e7e2d8] bg-white shadow-2xs hover:shadow-xl transition-all duration-300 animate-fade-in"
+              className="masonry-item fantasy-card group relative cursor-pointer overflow-hidden rounded-2xl animate-fade-in"
             >
               {item.media_type === "image" ? (
-                <div className="relative overflow-hidden bg-[#f1ede5]">
+                <div className="relative overflow-hidden bg-gradient-to-br from-sky-100/70 via-purple-50/70 to-pink-100/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     ref={(el) => {
@@ -233,7 +233,7 @@ export function PublicGalleryView({
                   />
                 </div>
               ) : item.media_type === "video" ? (
-                <div className="relative aspect-video bg-neutral-900 overflow-hidden">
+                <div className="relative aspect-video bg-[#172342] overflow-hidden">
                   {item.thumbnail_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -251,30 +251,30 @@ export function PublicGalleryView({
                       className="h-full w-full object-cover opacity-85"
                     />
                   )}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-lg group-hover:scale-110 transition">
-                      <Play className="w-5 h-5 fill-neutral-900 ml-0.5" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#172342]/25 group-hover:bg-[#172342]/35 transition">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#172342] shadow-lg group-hover:scale-110 transition">
+                      <Play className="w-5 h-5 fill-[#172342] ml-0.5" />
                     </span>
                   </div>
-                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-mono-meta text-white">
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#172342]/75 px-2.5 py-0.5 text-[11px] font-mono-meta text-white">
                     <Film className="w-3 h-3" /> {formatDuration(item.duration_seconds)}
                   </span>
                 </div>
               ) : (
-                <div className="p-6 bg-gradient-to-br from-indigo-50/70 to-white flex flex-col justify-between min-h-[170px]">
+                <div className="p-6 bg-gradient-to-br from-sky-100/75 via-white/60 to-pink-100/70 flex flex-col justify-between min-h-[170px]">
                   <div className="flex items-start justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-600">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/85 border border-white/90 text-[#2f5db8]">
                       <FileText className="w-5 h-5" />
                     </span>
-                    <span className="rounded-full bg-white border border-[#e7e2d8] px-2.5 py-0.5 text-[10px] font-mono-meta text-neutral-600 uppercase">
+                    <span className="rounded-full bg-white/85 border border-white/95 px-2.5 py-0.5 text-[10px] font-mono-meta text-[#36486e] uppercase">
                       {item.file_name.split(".").pop() ?? "DOC"}
                     </span>
                   </div>
                   <div className="mt-5">
-                    <p className="text-sm font-semibold text-neutral-900 line-clamp-2">
+                    <p className="text-sm font-semibold text-[#172342] line-clamp-2">
                       {item.title}
                     </p>
-                    <p className="mt-1 text-xs font-mono-meta text-neutral-500">
+                    <p className="mt-1 text-xs font-mono-meta text-[#55668c]">
                       {formatFileSize(item.file_size)}
                     </p>
                   </div>
@@ -283,9 +283,9 @@ export function PublicGalleryView({
 
               {/* Subtle Caption Overlay for Images & Videos */}
               {item.media_type !== "document" && (
-                <div className="p-3.5 bg-white border-t border-[#efeae0]">
+                <div className="p-3.5 bg-white/65 border-t border-white/80">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-neutral-900 leading-snug line-clamp-1">
+                    <h3 className="text-sm font-semibold text-[#172342] leading-snug line-clamp-1">
                       {item.title}
                     </h3>
                     {item.category && (
@@ -301,7 +301,7 @@ export function PublicGalleryView({
                     )}
                   </div>
                   {(item.caption || item.albums.length > 0) && (
-                    <p className="mt-1 text-xs text-neutral-500 line-clamp-1 flex items-center gap-1.5">
+                    <p className="mt-1 text-xs text-[#4f6084] line-clamp-1 flex items-center gap-1.5">
                       {item.caption || (
                         <>
                           <FolderOpen className="w-3 h-3 shrink-0" />

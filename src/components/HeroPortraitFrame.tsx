@@ -2,15 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { MapPin } from "lucide-react";
 
 interface HeroPortraitFrameProps {
   ownerName: string;
-  location: string;
+  location?: string;
   avatarUrl: string | null;
 }
 
 const FRAME_RADIUS = 38;
+
+const SPARKLES = [
+  { className: "-top-4 right-10 h-1.5 w-1.5 bg-[#fff9cf] shadow-[0_0_10px_3px_rgba(255,212,92,0.85)] animate-golden-spark-a" },
+  { className: "top-6 -right-8 h-2 w-2 bg-[#ffe07d] shadow-[0_0_12px_3px_rgba(255,204,70,0.85)] animate-golden-spark-b" },
+  { className: "top-24 -left-10 h-1.5 w-1.5 bg-[#fff6c2] shadow-[0_0_10px_2px_rgba(255,215,96,0.8)] animate-golden-spark-c" },
+  { className: "bottom-20 -right-7 h-1.5 w-1.5 bg-[#ffd86b] shadow-[0_0_10px_3px_rgba(245,180,52,0.75)] animate-golden-spark-a" },
+  { className: "bottom-8 -left-9 h-2 w-2 bg-[#fff9cf] shadow-[0_0_12px_3px_rgba(255,214,96,0.88)] animate-golden-spark-b" },
+  { className: "-bottom-3 left-14 h-1.5 w-1.5 bg-[#ffe596] shadow-[0_0_10px_2px_rgba(255,208,76,0.82)] animate-golden-spark-c" },
+  { className: "top-1/3 -left-5 h-1 w-1 bg-white shadow-[0_0_8px_2px_rgba(255,232,160,0.9)] animate-golden-spark-a" },
+  { className: "bottom-1/3 -right-4 h-1 w-1 bg-white shadow-[0_0_8px_2px_rgba(255,232,160,0.9)] animate-golden-spark-c" },
+];
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -21,11 +31,10 @@ function getInitials(name: string): string {
 
 export function HeroPortraitFrame({
   ownerName,
-  location,
   avatarUrl,
 }: HeroPortraitFrameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [frameSize, setFrameSize] = useState(384);
+  const [frameSize, setFrameSize] = useState(380);
   const [imageFailed, setImageFailed] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -55,24 +64,179 @@ export function HeroPortraitFrame({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.985 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col items-center select-none"
+      transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+      className="relative flex flex-col items-center justify-center select-none"
     >
-      {/* Premium rounded-square portrait wrapped in a continuous travelling emerald light */}
+      {/* Wrapper leaves generous breathing room for the sweeping tilted golden orbits */}
       <div
         ref={containerRef}
-        className="group relative w-[292px] sm:w-[352px] lg:w-[392px] aspect-square"
+        className="group relative w-[256px] sm:w-[324px] lg:w-[382px] aspect-square"
       >
-        {/* Soft understated ambient depth behind frame */}
+        {/* Warm golden-yellow ambient glow softly haloing behind the rounded square */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-6 bg-emerald-500/[0.06] blur-3xl"
-          style={{ borderRadius: clampedRadius }}
+          className="pointer-events-none absolute -inset-8 z-0 rounded-[3rem] bg-[radial-gradient(circle_at_50%_58%,rgba(255,214,92,0.42)_0%,rgba(255,196,84,0.18)_42%,transparent_72%)] blur-2xl animate-golden-aura"
         />
 
-        {/* Travelling tapered emerald light following the exact rounded-square perimeter */}
+        {/* Back layer: Sweeping tilted golden orbital energy ribbons passing outside the glass square */}
+        <svg
+          aria-hidden="true"
+          viewBox="-140 -100 680 600"
+          className="pointer-events-none absolute -inset-[28%] z-[1] h-[156%] w-[156%] overflow-visible"
+        >
+          <defs>
+            <filter
+              id="goldenOrbitBlurWide"
+              x="-30%"
+              y="-30%"
+              width="160%"
+              height="160%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+            <filter
+              id="goldenOrbitBlurSoft"
+              x="-20%"
+              y="-20%"
+              width="140%"
+              height="140%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feGaussianBlur stdDeviation="2.8" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="goldenRingTintA" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fff7c2" stopOpacity="0.88" />
+              <stop offset="48%" stopColor="#ffd147" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="goldenRingTintB" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#ffefaa" stopOpacity="0.7" />
+              <stop offset="55%" stopColor="#fbbf24" stopOpacity="0.52" />
+              <stop offset="100%" stopColor="#fde68a" stopOpacity="0.18" />
+            </linearGradient>
+          </defs>
+
+          {/* Primary tilted orbital path (-22 deg) */}
+          <g transform="rotate(-22 200 200)">
+            {/* Continuous delicate hairline orbit guide */}
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="288"
+              ry="124"
+              fill="none"
+              stroke="url(#goldenRingTintA)"
+              strokeWidth="1.4"
+              opacity="0.45"
+            />
+            {/* Soft wide golden glow aura */}
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="288"
+              ry="124"
+              pathLength={1000}
+              fill="none"
+              stroke="#fbbf24"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray="240 260 180 320"
+              opacity="0.34"
+              filter="url(#goldenOrbitBlurWide)"
+              className={!prefersReducedMotion ? "animate-golden-orbit-a" : undefined}
+              style={{ ["--orbit-start" as string]: 0 }}
+            />
+            {/* Crisp luminous golden energy stream */}
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="288"
+              ry="124"
+              pathLength={1000}
+              fill="none"
+              stroke="#ffe074"
+              strokeWidth="3.8"
+              strokeLinecap="round"
+              strokeDasharray="190 310 140 360"
+              opacity="0.92"
+              filter="url(#goldenOrbitBlurSoft)"
+              className={!prefersReducedMotion ? "animate-golden-orbit-a" : undefined}
+              style={{ ["--orbit-start" as string]: -40 }}
+            />
+            {/* White-hot pale gold leading spark core */}
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="288"
+              ry="124"
+              pathLength={1000}
+              fill="none"
+              stroke="#fffbe0"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeDasharray="58 442 42 458"
+              opacity="0.98"
+              filter="url(#goldenOrbitBlurSoft)"
+              className={!prefersReducedMotion ? "animate-golden-orbit-a" : undefined}
+              style={{ ["--orbit-start" as string]: -172 }}
+            />
+          </g>
+
+          {/* Secondary counter-tilted orbital energy ribbon (+16 deg) */}
+          <g transform="rotate(16 200 200)">
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="264"
+              ry="152"
+              fill="none"
+              stroke="url(#goldenRingTintB)"
+              strokeWidth="1"
+              opacity="0.32"
+            />
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="264"
+              ry="152"
+              pathLength={1000}
+              fill="none"
+              stroke="#fcd34d"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+              strokeDasharray="150 350 120 380"
+              opacity="0.28"
+              filter="url(#goldenOrbitBlurWide)"
+              className={!prefersReducedMotion ? "animate-golden-orbit-b" : undefined}
+              style={{ ["--orbit-start" as string]: -120 }}
+            />
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="264"
+              ry="152"
+              pathLength={1000}
+              fill="none"
+              stroke="#fff3b0"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeDasharray="110 390 85 415"
+              opacity="0.82"
+              filter="url(#goldenOrbitBlurSoft)"
+              className={!prefersReducedMotion ? "animate-golden-orbit-b" : undefined}
+              style={{ ["--orbit-start" as string]: -160 }}
+            />
+          </g>
+        </svg>
+
+        {/* Rounded-square perimeter glowing golden comet trace directly around the frame border */}
         <svg
           aria-hidden="true"
           width={frameSize}
@@ -82,21 +246,21 @@ export function HeroPortraitFrame({
         >
           <defs>
             <filter
-              id="emeraldPerimeterHalo"
-              x="-20%"
-              y="-20%"
-              width="140%"
-              height="140%"
+              id="goldenPerimeterHalo"
+              x="-22%"
+              y="-22%"
+              width="144%"
+              height="144%"
               colorInterpolationFilters="sRGB"
             >
-              <feGaussianBlur stdDeviation="7" />
+              <feGaussianBlur stdDeviation="8" />
             </filter>
             <filter
-              id="emeraldPerimeterGlow"
-              x="-15%"
-              y="-15%"
-              width="130%"
-              height="130%"
+              id="goldenPerimeterGlow"
+              x="-16%"
+              y="-16%"
+              width="132%"
+              height="132%"
               colorInterpolationFilters="sRGB"
             >
               <feGaussianBlur stdDeviation="2.6" result="blurred" />
@@ -107,7 +271,21 @@ export function HeroPortraitFrame({
             </filter>
           </defs>
 
-          {/* All tapered layers share leading edge at path position 150 for a silky comet tail */}
+          {/* Subtle golden rim outline hugging the entire glass rounded-square edge */}
+          <rect
+            x={inset}
+            y={inset}
+            width={rectDim}
+            height={rectDim}
+            rx={clampedRadius}
+            ry={clampedRadius}
+            fill="none"
+            stroke="#ffe899"
+            strokeWidth="1.5"
+            opacity="0.58"
+          />
+
+          {/* Dual opposing golden light comets orbiting cleanly around the outside edges */}
           {!prefersReducedMotion && (
             <>
               <rect
@@ -119,14 +297,14 @@ export function HeroPortraitFrame({
                 ry={clampedRadius}
                 pathLength={1000}
                 fill="none"
-                stroke="#10b981"
-                strokeWidth="12"
+                stroke="#f59e0b"
+                strokeWidth="14"
                 strokeLinecap="round"
-                strokeDasharray="150 850"
-                opacity="0.2"
-                filter="url(#emeraldPerimeterHalo)"
-                className="animate-perimeter-light"
-                style={{ ["--dash-start" as string]: 0 }}
+                strokeDasharray="190 310 190 310"
+                opacity="0.32"
+                filter="url(#goldenPerimeterHalo)"
+                className="animate-golden-orbit-a"
+                style={{ ["--orbit-start" as string]: 0 }}
               />
               <rect
                 x={inset}
@@ -137,14 +315,14 @@ export function HeroPortraitFrame({
                 ry={clampedRadius}
                 pathLength={1000}
                 fill="none"
-                stroke="#34d399"
-                strokeWidth="4.6"
+                stroke="#ffd54f"
+                strokeWidth="4.2"
                 strokeLinecap="round"
-                strokeDasharray="106 894"
-                opacity="0.34"
-                filter="url(#emeraldPerimeterGlow)"
-                className="animate-perimeter-light"
-                style={{ ["--dash-start" as string]: -44 }}
+                strokeDasharray="140 360 140 360"
+                opacity="0.9"
+                filter="url(#goldenPerimeterGlow)"
+                className="animate-golden-orbit-a"
+                style={{ ["--orbit-start" as string]: -50 }}
               />
               <rect
                 x={inset}
@@ -155,80 +333,36 @@ export function HeroPortraitFrame({
                 ry={clampedRadius}
                 pathLength={1000}
                 fill="none"
-                stroke="#10b981"
+                stroke="#fffbe0"
                 strokeWidth="2.8"
                 strokeLinecap="round"
-                strokeDasharray="62 938"
-                opacity="0.72"
-                filter="url(#emeraldPerimeterGlow)"
-                className="animate-perimeter-light"
-                style={{ ["--dash-start" as string]: -88 }}
-              />
-              <rect
-                x={inset}
-                y={inset}
-                width={rectDim}
-                height={rectDim}
-                rx={clampedRadius}
-                ry={clampedRadius}
-                pathLength={1000}
-                fill="none"
-                stroke="#6ee7b7"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeDasharray="28 972"
-                opacity="0.92"
-                filter="url(#emeraldPerimeterGlow)"
-                className="animate-perimeter-light"
-                style={{ ["--dash-start" as string]: -122 }}
-              />
-              <rect
-                x={inset}
-                y={inset}
-                width={rectDim}
-                height={rectDim}
-                rx={clampedRadius}
-                ry={clampedRadius}
-                pathLength={1000}
-                fill="none"
-                stroke="#ecfdf5"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeDasharray="8 992"
-                opacity="0.96"
-                filter="url(#emeraldPerimeterGlow)"
-                className="animate-perimeter-light"
-                style={{ ["--dash-start" as string]: -142 }}
+                strokeDasharray="42 458 42 458"
+                opacity="0.98"
+                filter="url(#goldenPerimeterGlow)"
+                className="animate-golden-orbit-a"
+                style={{ ["--orbit-start" as string]: -148 }}
               />
             </>
           )}
         </svg>
 
-        {/* Occasional delicate pinpoint light motes (never bulky star polygons) */}
-        {!prefersReducedMotion && (
-          <>
+        {/* Delicate floating golden sparkles around the energy trail */}
+        {!prefersReducedMotion &&
+          SPARKLES.map((spark, idx) => (
             <span
+              key={idx}
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2 right-12 z-30 h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_2px_rgba(16,185,129,0.55)] animate-mote-a"
+              className={`pointer-events-none absolute z-30 rounded-full ${spark.className}`}
             />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-12 -left-2 z-30 h-1 w-1 rounded-full bg-emerald-400 shadow-[0_0_7px_2px_rgba(52,211,153,0.5)] animate-mote-b"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-16 -right-1.5 z-30 h-1 w-1 rounded-full bg-emerald-200 shadow-[0_0_6px_2px_rgba(16,185,129,0.45)] animate-mote-c"
-            />
-          </>
-        )}
+          ))}
 
-        {/* Crisp white-bezel rounded-square photo container with refined depth shadow */}
+        {/* Clean rounded-square glass photograph container (reuses dynamic Supabase photo) */}
         <div
-          className="relative z-10 h-full w-full p-[2.5px]"
-          style={{ borderRadius: clampedRadius + 1.5 }}
+          className="relative z-10 h-full w-full p-[3px]"
+          style={{ borderRadius: clampedRadius + 2 }}
         >
           <div
-            className="relative h-full w-full overflow-hidden border-[3px] border-white bg-[#f3efe7] shadow-[0_30px_60px_-24px_rgba(15,23,18,0.24),0_12px_28px_-16px_rgba(5,150,105,0.16)]"
+            className="relative h-full w-full overflow-hidden border-2 border-white/85 bg-white/18 backdrop-blur-md shadow-[0_0_32px_-4px_rgba(255,212,92,0.52),0_26px_64px_-20px_rgba(24,48,118,0.44),inset_0_1px_1px_rgba(255,255,255,0.85)]"
             style={{ borderRadius: clampedRadius - 1 }}
           >
             {!imageFailed ? (
@@ -236,35 +370,24 @@ export function HeroPortraitFrame({
               <img
                 src={resolvedSrc}
                 alt={`${ownerName} portrait`}
-                className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 onError={() => setImageFailed(true)}
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-50 via-[#faf8f5] to-stone-100">
-                <span className="font-display text-6xl font-semibold tracking-tight text-emerald-900/75">
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-200/35 via-white/25 to-pink-200/35 backdrop-blur-xl">
+                <span className="font-display text-6xl font-semibold tracking-tight text-white drop-shadow-md">
                   {getInitials(ownerName)}
                 </span>
               </div>
             )}
-          </div>
-        </div>
-      </div>
 
-      {/* Clean minimal name and location caption */}
-      <div className="mt-5 flex flex-col items-center text-center">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-800">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.55)]"
-          />
-          <span>{ownerName}</span>
-        </div>
-        {location ? (
-          <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500">
-            <MapPin className="h-3.5 w-3.5 text-emerald-600/80" />
-            <span>{location}</span>
+            {/* Very soft translucent top glass sheen */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0.03)_36%,transparent_60%,rgba(255,216,112,0.12)_100%)]"
+            />
           </div>
-        ) : null}
+        </div>
       </div>
     </motion.div>
   );
