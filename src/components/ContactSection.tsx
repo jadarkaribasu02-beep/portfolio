@@ -119,16 +119,16 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
           <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
             Get In Touch
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
             Contact &amp; Connect
           </h2>
-          <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+          <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
             Always open to thoughtful conversations and collaborations.
           </p>
         </div>
         {profile.location && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono-meta text-[#8a877f]">
-            <MapPin className="w-3.5 h-3.5 text-[#7fb398]" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono-meta text-[var(--ed-ink-3)]">
+            <MapPin className="w-3.5 h-3.5 text-[var(--ed-accent)]" />
             {profile.location}
           </span>
         )}
@@ -143,34 +143,33 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
           className="lg:col-span-5 editorial-surface rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6"
         >
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-[#f3efe7]">
+            <h3 className="text-lg font-semibold text-[var(--ed-ink)]">
               Let&rsquo;s build something meaningful
             </h3>
-            <p className="text-sm text-[#a5a299] leading-relaxed">
+            <p className="text-sm text-[var(--ed-ink-2)] leading-relaxed">
               Reach out for collaborations, engineering roles, hackathon builds, or project discussions.
             </p>
           </div>
 
           <div className="space-y-3">
-            {/* Email */}
-            <div className="editorial-surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7fb398]/35">
+            <div className="editorial-surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:border-[var(--ed-accent-border)]">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-[#9bcab1]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] text-[var(--ed-accent)]">
                   <Mail className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-mono-meta uppercase tracking-wider text-[#8a877f]">
+                  <p className="text-[10px] font-mono-meta uppercase tracking-wider text-[var(--ed-ink-3)]">
                     Email
                   </p>
                   {hasEmail ? (
                     <a
                       href={`mailto:${profile.email}`}
-                      className="block text-sm font-medium text-[#f3efe7] hover:text-[#9bcab1] truncate"
+                      className="block text-sm font-medium text-[var(--ed-ink)] hover:text-[var(--ed-accent)] truncate"
                     >
                       {profile.email}
                     </a>
                   ) : (
-                    <p className="text-xs text-[#8a877f]">Not configured in Admin Settings</p>
+                    <p className="text-xs text-[var(--ed-ink-3)]">Not configured in Admin Settings</p>
                   )}
                 </div>
               </div>
@@ -178,11 +177,11 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="shrink-0 rounded-lg border border-white/12 bg-white/[0.04] p-2 text-[#c4c0b7] hover:text-white hover:border-[#7fb398]/50 transition"
+                  className="shrink-0 rounded-lg border border-[var(--ed-border-strong)] bg-[var(--ed-surface-tint)] p-2 text-[var(--ed-ink-2)] hover:text-[var(--ed-ink)] hover:border-[var(--ed-accent-border)] transition"
                   title="Copy email address"
                 >
                   {copiedEmail ? (
-                    <Check className="w-3.5 h-3.5 text-[#7fb398]" />
+                    <Check className="w-3.5 h-3.5 text-[var(--ed-accent)]" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -190,14 +189,13 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
               )}
             </div>
 
-            {/* GitHub */}
-            <div className="editorial-surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7fb398]/35">
+            <div className="editorial-surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:border-[var(--ed-accent-border)]">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-[#e6e1d7]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] text-[var(--ed-ink)]">
                   <Github className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-mono-meta uppercase tracking-wider text-[#8a877f]">
+                  <p className="text-[10px] font-mono-meta uppercase tracking-wider text-[var(--ed-ink-3)]">
                     GitHub
                   </p>
                   {hasGithub ? (
@@ -205,28 +203,27 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                       href={profile.github_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-sm font-medium text-[#f3efe7] hover:text-[#9bcab1] truncate max-w-full"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-[var(--ed-ink)] hover:text-[var(--ed-accent)] truncate max-w-full"
                     >
                       <span className="truncate">
                         {profile.github_url.replace(/^https?:\/\/(www\.)?/, "")}
                       </span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#8a877f]" />
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[var(--ed-ink-3)]" />
                     </a>
                   ) : (
-                    <p className="text-xs text-[#8a877f]">Not configured in Admin Settings</p>
+                    <p className="text-xs text-[var(--ed-ink-3)]">Not configured in Admin Settings</p>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* LinkedIn */}
-            <div className="editorial-surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7fb398]/35">
+            <div className="editorial-surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:border-[var(--ed-accent-border)]">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-[#a5d8ff]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] text-[var(--ed-accent)]">
                   <Linkedin className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-mono-meta uppercase tracking-wider text-[#8a877f]">
+                  <p className="text-[10px] font-mono-meta uppercase tracking-wider text-[var(--ed-ink-3)]">
                     LinkedIn
                   </p>
                   {hasLinkedin ? (
@@ -234,15 +231,15 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                       href={profile.linkedin_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-sm font-medium text-[#f3efe7] hover:text-[#9bcab1] truncate max-w-full"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-[var(--ed-ink)] hover:text-[var(--ed-accent)] truncate max-w-full"
                     >
                       <span className="truncate">
                         {profile.linkedin_url.replace(/^https?:\/\/(www\.)?/, "")}
                       </span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#8a877f]" />
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[var(--ed-ink-3)]" />
                     </a>
                   ) : (
-                    <p className="text-xs text-[#8a877f]">Add LinkedIn URL in Admin Settings</p>
+                    <p className="text-xs text-[var(--ed-ink-3)]">Add LinkedIn URL in Admin Settings</p>
                   )}
                 </div>
               </div>
@@ -259,9 +256,16 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
           className="lg:col-span-7 editorial-surface rounded-3xl p-6 sm:p-7 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold text-[#f3efe7]">Send a Message</h3>
+            <h3 className="text-lg font-semibold text-[var(--ed-ink)]">Send a Message</h3>
             {!deliveryConfigured && (
-              <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+              <span
+                className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+                style={{
+                  backgroundColor: "var(--ed-warn-bg)",
+                  borderColor: "var(--ed-warn-border)",
+                  color: "var(--ed-warn-ink)",
+                }}
+              >
                 Server mailer not configured · Email app fallback ready
               </span>
             )}
@@ -269,17 +273,30 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
 
           {status && (
             <div
-              className={`rounded-2xl border p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              className="rounded-2xl border p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={
                 status.type === "success"
-                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                  ? {
+                      backgroundColor: "var(--ed-ok-bg)",
+                      borderColor: "var(--ed-ok-border)",
+                      color: "var(--ed-ok-ink)",
+                    }
                   : status.type === "unconfigured"
-                    ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
-                    : "border-rose-400/30 bg-rose-400/10 text-rose-200"
-              }`}
+                    ? {
+                        backgroundColor: "var(--ed-warn-bg)",
+                        borderColor: "var(--ed-warn-border)",
+                        color: "var(--ed-warn-ink)",
+                      }
+                    : {
+                        backgroundColor: "var(--ed-err-bg)",
+                        borderColor: "var(--ed-err-border)",
+                        color: "var(--ed-err-ink)",
+                      }
+              }
             >
               <span className="flex items-start gap-2">
                 {status.type === "success" ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-300 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 )}
@@ -288,7 +305,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
               {status.type === "unconfigured" && hasEmail && (
                 <a
                   href={buildMailtoHref()}
-                  className="editorial-btn-primary shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition"
+                  className="editorial-btn-primary shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
                 >
                   <Mail className="w-3.5 h-3.5" /> Open Email App
                 </a>
@@ -300,7 +317,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
             <div>
               <label
                 htmlFor="contact-name"
-                className="block text-xs font-medium text-[#c4c0b7] mb-1.5"
+                className="block text-xs font-medium text-[var(--ed-ink-2)] mb-1.5"
               >
                 Your Name
               </label>
@@ -312,13 +329,13 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[#f3efe7] placeholder:text-[#6f6d66] focus:border-[#7fb398]/70 focus:bg-white/[0.06] focus:outline-none transition"
+                className="w-full rounded-xl border border-[var(--ed-border-strong)] bg-[var(--ed-input-bg)] px-3.5 py-2.5 text-sm text-[var(--ed-ink)] placeholder:text-[var(--ed-ink-3)] focus:border-[var(--ed-accent)] focus:bg-[var(--ed-input-focus-bg)] focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor="contact-email"
-                className="block text-xs font-medium text-[#c4c0b7] mb-1.5"
+                className="block text-xs font-medium text-[var(--ed-ink-2)] mb-1.5"
               >
                 Your Email
               </label>
@@ -329,7 +346,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[#f3efe7] placeholder:text-[#6f6d66] focus:border-[#7fb398]/70 focus:bg-white/[0.06] focus:outline-none transition"
+                className="w-full rounded-xl border border-[var(--ed-border-strong)] bg-[var(--ed-input-bg)] px-3.5 py-2.5 text-sm text-[var(--ed-ink)] placeholder:text-[var(--ed-ink-3)] focus:border-[var(--ed-accent)] focus:bg-[var(--ed-input-focus-bg)] focus:outline-none"
               />
             </div>
           </div>
@@ -337,7 +354,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
           <div>
             <label
               htmlFor="contact-message"
-              className="block text-xs font-medium text-[#c4c0b7] mb-1.5"
+              className="block text-xs font-medium text-[var(--ed-ink-2)] mb-1.5"
             >
               Message
             </label>
@@ -349,7 +366,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Write your message, idea, or collaboration note..."
-              className="w-full rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[#f3efe7] placeholder:text-[#6f6d66] focus:border-[#7fb398]/70 focus:bg-white/[0.06] focus:outline-none transition"
+              className="w-full rounded-xl border border-[var(--ed-border-strong)] bg-[var(--ed-input-bg)] px-3.5 py-2.5 text-sm text-[var(--ed-ink)] placeholder:text-[var(--ed-ink-3)] focus:border-[var(--ed-accent)] focus:bg-[var(--ed-input-focus-bg)] focus:outline-none"
             />
           </div>
 
@@ -357,7 +374,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
             <button
               type="submit"
               disabled={sending}
-              className="editorial-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold hover:-translate-y-0.5 disabled:opacity-50 transition-all duration-200 cursor-pointer"
+              className="editorial-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer"
             >
               {sending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -370,7 +387,7 @@ export function ContactSection({ profile, deliveryConfigured }: ContactSectionPr
             {hasEmail && (
               <a
                 href={buildMailtoHref()}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a5a299] hover:text-[#f3efe7] transition"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ed-ink-2)] hover:text-[var(--ed-ink)] transition"
               >
                 <Mail className="w-3.5 h-3.5" /> Or email directly via mail client
               </a>

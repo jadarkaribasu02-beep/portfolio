@@ -18,18 +18,10 @@ interface CodeforcesLiveStats {
   solvedCount?: number;
 }
 
-const ACCENT_RING_BY_PLATFORM: Record<string, string> = {
-  geeksforgeeks: "hover:border-emerald-400/45 hover:shadow-[0_22px_48px_-24px_rgba(74,222,128,0.22)]",
-  leetcode: "hover:border-amber-400/45 hover:shadow-[0_22px_48px_-24px_rgba(251,191,36,0.22)]",
-  codeforces: "hover:border-sky-400/45 hover:shadow-[0_22px_48px_-24px_rgba(56,189,248,0.22)]",
-  other: "hover:border-[#7fb398]/45",
-};
-
 export function GrindSection({ profiles }: GrindSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [cfStats, setCfStats] = useState<Record<string, CodeforcesLiveStats>>({});
 
-  // Optional live enrichment for Codeforces ONLY when a real handle exists in CMS
   useEffect(() => {
     const cfProfiles = profiles.filter(
       (p) => p.platform === "codeforces" && p.username.trim().length > 0
@@ -119,10 +111,10 @@ export function GrindSection({ profiles }: GrindSectionProps) {
         <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
           Coding &amp; Problem Solving
         </span>
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
           Grind
         </h2>
-        <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+        <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
           Late-night DSA sessions, contest streaks, and steady progress across platforms.
         </p>
       </motion.div>
@@ -132,12 +124,12 @@ export function GrindSection({ profiles }: GrindSectionProps) {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.14 }}
-          className="editorial-surface rounded-3xl border-dashed border-white/15 p-10 text-center space-y-1.5"
+          className="editorial-surface rounded-3xl border-dashed p-10 text-center space-y-1.5"
         >
-          <p className="text-sm sm:text-base font-semibold text-[#f3efe7]">
+          <p className="text-sm sm:text-base font-semibold text-[var(--ed-ink)]">
             No coding profiles published yet
           </p>
-          <p className="text-xs sm:text-sm text-[#8a877f]">
+          <p className="text-xs sm:text-sm text-[var(--ed-ink-3)]">
             Add GeeksforGeeks, LeetCode, or Codeforces handles inside Admin Studio → Grind Platforms.
           </p>
         </motion.div>
@@ -155,63 +147,61 @@ export function GrindSection({ profiles }: GrindSectionProps) {
             const solved = entry.problems_solved ?? live?.solvedCount ?? null;
             const contests = entry.contests_count ?? null;
             const hasAnyStat = rating !== null || solved !== null || contests !== null;
-            const accentClass =
-              ACCENT_RING_BY_PLATFORM[entry.platform] ?? ACCENT_RING_BY_PLATFORM.other;
 
             const cardInner = (
               <div className="flex flex-col justify-between h-full gap-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/12 transition-transform duration-300 group-hover:scale-105 group-hover:border-white/25">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--ed-surface-tint)] border border-[var(--ed-border-strong)] transition-transform duration-300 group-hover:scale-105 group-hover:border-[var(--ed-accent-border)]">
                       <GrindPlatformLogo platform={entry.platform} className="h-6 w-6" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-[#f3efe7] group-hover:text-white transition-colors truncate">
+                      <h3 className="text-base font-semibold text-[var(--ed-ink)] group-hover:text-[var(--ed-accent)] transition-colors truncate">
                         {entry.display_name}
                       </h3>
-                      <p className="text-xs font-mono-meta text-[#8a877f] truncate mt-0.5">
+                      <p className="text-xs font-mono-meta text-[var(--ed-ink-3)] truncate mt-0.5">
                         {entry.username ? `@${entry.username}` : "Handle pending"}
                       </p>
                     </div>
                   </div>
 
                   {profileUrl && (
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8a877f] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#9bcab1]" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--ed-ink-3)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ed-accent)]" />
                   )}
                 </div>
 
                 {entry.tagline && (
-                  <p className="text-xs sm:text-sm text-[#b9b5ab] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ed-ink-2)] leading-relaxed">
                     {entry.tagline}
                   </p>
                 )}
 
-                <div className="pt-3 border-t border-white/[0.07] flex flex-wrap items-center gap-2">
+                <div className="pt-3 border-t border-[var(--ed-border-soft)] flex flex-wrap items-center gap-2">
                   {hasAnyStat ? (
                     <>
                       {solved !== null && (
-                        <span className="rounded-full bg-[#7fb398]/12 border border-[#7fb398]/28 px-2.5 py-0.5 text-[11px] font-mono-meta text-[#9fd0b6]">
+                        <span className="rounded-full bg-[var(--ed-accent-soft)] border border-[var(--ed-accent-border)] px-2.5 py-0.5 text-[11px] font-mono-meta text-[var(--ed-accent-bright)]">
                           {solved.toLocaleString()} solved
                         </span>
                       )}
                       {rating !== null && (
-                        <span className="rounded-full bg-white/[0.05] border border-white/12 px-2.5 py-0.5 text-[11px] font-mono-meta text-[#f3efe7]">
+                        <span className="rounded-full bg-[var(--ed-surface-tint)] border border-[var(--ed-border-strong)] px-2.5 py-0.5 text-[11px] font-mono-meta text-[var(--ed-ink)]">
                           {rating}
                           {rankLabel ? ` · ${rankLabel}` : ""}
                         </span>
                       )}
                       {contests !== null && (
-                        <span className="rounded-full bg-white/[0.04] border border-white/10 px-2.5 py-0.5 text-[11px] font-mono-meta text-[#b9b5ab]">
+                        <span className="rounded-full bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] px-2.5 py-0.5 text-[11px] font-mono-meta text-[var(--ed-ink-2)]">
                           {contests} contests
                         </span>
                       )}
                     </>
                   ) : profileUrl ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#c4c0b7]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ed-surface-tint)] border border-[var(--ed-border-strong)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ed-ink-2)]">
                       View Profile
                     </span>
                   ) : (
-                    <span className="text-[11px] font-mono-meta text-[#7b7870]">
+                    <span className="text-[11px] font-mono-meta text-[var(--ed-ink-3)]">
                       Link not added yet
                     </span>
                   )}
@@ -236,14 +226,12 @@ export function GrindSection({ profiles }: GrindSectionProps) {
                     href={profileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group editorial-card block h-full rounded-3xl p-6 hover:-translate-y-1 ${accentClass}`}
+                    className="group editorial-card block h-full rounded-3xl p-6 hover:-translate-y-1"
                   >
                     {cardInner}
                   </a>
                 ) : (
-                  <div
-                    className={`group editorial-card h-full rounded-3xl p-6 hover:-translate-y-0.5 ${accentClass}`}
-                  >
+                  <div className="group editorial-card h-full rounded-3xl p-6 hover:-translate-y-0.5">
                     {cardInner}
                   </div>
                 )}

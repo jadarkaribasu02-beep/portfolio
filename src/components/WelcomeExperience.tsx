@@ -109,26 +109,28 @@ export function WelcomeExperience({
                     transition: { duration: 0.85, ease: [0.76, 0, 0.24, 1] },
                   }
             }
-            className="fixed inset-0 z-[100] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[#0b0d10] px-6 text-center outline-none"
+            className="fixed inset-0 z-[100] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[var(--ed-bg)] px-6 text-center outline-none"
           >
-            {/* Subtle dark editorial radial ambient lighting */}
+            {/* Subtle theme-aware ambient lighting */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -left-24 h-[28rem] w-[28rem] rounded-full bg-[#7fb398]/[0.07] blur-3xl"
+              className="pointer-events-none absolute -top-24 -left-24 h-[28rem] w-[28rem] rounded-full blur-3xl"
+              style={{ backgroundColor: "var(--ed-glow-a)" }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-28 -right-24 h-[28rem] w-[28rem] rounded-full bg-[#ffd447]/[0.05] blur-3xl"
+              className="pointer-events-none absolute -bottom-28 -right-24 h-[28rem] w-[28rem] rounded-full blur-3xl"
+              style={{ backgroundColor: "var(--ed-glow-b)" }}
             />
 
-            {/* Expressive Typographic Greeting: Bold Sans + Script + Italic Serif */}
+            {/* Expressive Typographic Greeting */}
             <div className="relative z-10 flex flex-col items-center">
               <div className="overflow-hidden pb-1">
                 <motion.h1
                   initial={prefersReducedMotion ? false : { opacity: 0, y: "60%" }}
                   animate={{ opacity: 1, y: "0%" }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-display text-[clamp(4.2rem,13vw,9.4rem)] font-extrabold tracking-[-0.045em] leading-[0.94] text-[#f5f0e6]"
+                  className="font-display text-[clamp(4.2rem,13vw,9.4rem)] font-extrabold tracking-[-0.045em] leading-[0.94] text-[var(--ed-ink)]"
                 >
                   Hello!
                 </motion.h1>
@@ -139,10 +141,10 @@ export function WelcomeExperience({
                   initial={prefersReducedMotion ? false : { opacity: 0, y: "65%" }}
                   animate={{ opacity: 1, y: "0%" }}
                   transition={{ duration: 0.85, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-serif-editorial italic text-[clamp(1.6rem,3.6vw,2.6rem)] text-[#9fc9b2] leading-tight"
+                  className="font-serif-editorial italic text-[clamp(1.6rem,3.6vw,2.6rem)] text-[var(--ed-accent)] leading-tight"
                 >
                   I&apos;m{" "}
-                  <span className="not-italic font-script-name text-[clamp(2.8rem,6.8vw,5rem)] text-[#f5f0e6] align-middle ml-1.5">
+                  <span className="not-italic font-script-name text-[clamp(2.8rem,6.8vw,5rem)] text-[var(--ed-ink)] align-middle ml-1.5">
                     {firstName}
                   </span>
                 </motion.p>
@@ -154,7 +156,7 @@ export function WelcomeExperience({
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.28 }}
-              className="absolute bottom-8 sm:bottom-11 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#b9b5ab]"
+              className="absolute bottom-8 sm:bottom-11 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[var(--ed-ink-2)]"
             >
               <span className="text-[10px] font-mono-meta uppercase tracking-[0.26em] opacity-80">
                 Enter
@@ -162,9 +164,9 @@ export function WelcomeExperience({
               <motion.span
                 animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
                 transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut" }}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ed-border-strong)] bg-[var(--ed-surface-tint)] backdrop-blur-md"
               >
-                <ArrowDown className="h-4 w-4 text-[#8cc2a6]" />
+                <ArrowDown className="h-4 w-4 text-[var(--ed-accent)]" />
               </motion.span>
             </motion.div>
           </motion.div>

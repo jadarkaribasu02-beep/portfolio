@@ -58,7 +58,6 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
       id="skills"
       className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8"
     >
-      {/* Header & Category Filter */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -70,10 +69,10 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
           <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
             Technical Capabilities
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
             Skills &amp; Technologies
           </h2>
-          <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+          <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
             Languages, frameworks, and tools I build with.
           </p>
         </div>
@@ -86,15 +85,15 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                 onClick={() => setSelectedCategoryId("all")}
                 className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
                   selectedCategoryId === "all"
-                    ? "text-[#0e1116] border-transparent"
-                    : "bg-white/[0.03] text-[#c4c0b7] border-white/12 hover:border-[#7fb398]/45 hover:text-white"
+                    ? "text-[var(--ed-chip-active-ink)] border-transparent"
+                    : "bg-[var(--ed-surface-tint)] text-[var(--ed-ink-2)] border-[var(--ed-border-strong)] hover:border-[var(--ed-accent-border)] hover:text-[var(--ed-ink)]"
                 }`}
               >
                 {selectedCategoryId === "all" && (
                   <motion.span
                     layoutId="skills-active-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-[#f3efe7]"
+                    className="absolute inset-0 rounded-full bg-[var(--ed-chip-active-bg)]"
                   />
                 )}
                 <span className="relative z-10">All ({skills.length})</span>
@@ -109,15 +108,15 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                     onClick={() => setSelectedCategoryId(category.id)}
                     className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
                       active
-                        ? "text-[#0e1116] border-transparent"
-                        : "bg-white/[0.03] text-[#c4c0b7] border-white/12 hover:border-[#7fb398]/45 hover:text-white"
+                        ? "text-[var(--ed-chip-active-ink)] border-transparent"
+                        : "bg-[var(--ed-surface-tint)] text-[var(--ed-ink-2)] border-[var(--ed-border-strong)] hover:border-[var(--ed-accent-border)] hover:text-[var(--ed-ink)]"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="skills-active-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-[#f3efe7]"
+                        className="absolute inset-0 rounded-full bg-[var(--ed-chip-active-bg)]"
                       />
                     )}
                     <span className="relative z-10">
@@ -131,19 +130,18 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
         )}
       </motion.div>
 
-      {/* Empty State */}
       {skills.length === 0 ? (
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.14 }}
-          className="editorial-surface rounded-3xl border-dashed border-white/15 p-10 text-center"
+          className="editorial-surface rounded-3xl border-dashed p-10 text-center"
         >
-          <Sparkles className="w-7 h-7 text-[#ffd447] mx-auto mb-3" />
-          <p className="text-base font-semibold text-[#f3efe7]">
+          <Sparkles className="w-7 h-7 text-[var(--ed-gold)] mx-auto mb-3" />
+          <p className="text-base font-semibold text-[var(--ed-ink)]">
             No skills published yet
           </p>
-          <p className="text-xs sm:text-sm text-[#8a877f] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--ed-ink-3)] mt-1">
             Add programming languages, frameworks, databases, and tools in Admin Studio → Skills &amp; Categories.
           </p>
         </motion.div>
@@ -163,19 +161,19 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                 <div key={category.id} className="space-y-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7fb398]/12 border border-[#7fb398]/25 text-[#9bcab1]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--ed-accent-soft)] border border-[var(--ed-accent-border)] text-[var(--ed-accent)]">
                         <CatIcon className="w-4 h-4" />
                       </span>
                       <div>
-                        <h3 className="text-base font-semibold text-[#f3efe7]">
+                        <h3 className="text-base font-semibold text-[var(--ed-ink)]">
                           {category.name}
                         </h3>
                         {category.description && (
-                          <p className="text-xs text-[#8a877f]">{category.description}</p>
+                          <p className="text-xs text-[var(--ed-ink-3)]">{category.description}</p>
                         )}
                       </div>
                     </div>
-                    <span className="text-xs font-mono-meta text-[#8a877f]">
+                    <span className="text-xs font-mono-meta text-[var(--ed-ink-3)]">
                       {items.length}
                     </span>
                   </div>
@@ -198,21 +196,21 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                         >
                           <div className="flex items-start justify-between gap-2.5">
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-[#9bcab1] group-hover:bg-[#7fb398]/15 group-hover:border-[#7fb398]/35 group-hover:scale-105 transition-all duration-200">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] text-[var(--ed-accent)] group-hover:bg-[var(--ed-accent-soft)] group-hover:border-[var(--ed-accent-border)] group-hover:scale-105 transition-all duration-200">
                                 <SkillIcon className="w-4 h-4" />
                               </span>
                               <div className="min-w-0">
-                                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f3efe7] max-w-full">
+                                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ed-ink)] max-w-full">
                                   <span className="truncate">{skill.name}</span>
                                   {skill.is_featured && (
                                     <Sparkles
                                       aria-label="Featured skill"
-                                      className="w-3 h-3 text-[#ffd447] shrink-0"
+                                      className="w-3 h-3 text-[var(--ed-gold)] shrink-0"
                                     />
                                   )}
                                 </p>
                                 {skill.description && (
-                                  <p className="text-xs text-[#8a877f] line-clamp-1 mt-0.5">
+                                  <p className="text-xs text-[var(--ed-ink-3)] line-clamp-1 mt-0.5">
                                     {skill.description}
                                   </p>
                                 )}
@@ -220,7 +218,7 @@ export function SkillsSection({ categories, skills }: SkillsSectionProps) {
                             </div>
 
                             {skill.proficiency_level && (
-                              <span className="shrink-0 rounded-full border border-[#7fb398]/25 bg-[#7fb398]/10 px-2.5 py-0.5 text-[10px] font-medium text-[#b2dec6]">
+                              <span className="shrink-0 rounded-full border border-[var(--ed-accent-border)] bg-[var(--ed-accent-soft)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--ed-accent-bright)]">
                                 {skill.proficiency_level}
                               </span>
                             )}

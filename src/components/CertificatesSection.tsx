@@ -32,17 +32,17 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
           <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
             Verified Honors &amp; Documents
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
             Certificates
           </h2>
-          <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+          <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
             Credentials, awards, and technical documents.
           </p>
         </div>
 
         <Link
           href="/achievements"
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[#9bcab1] hover:text-[#c7e6d6] transition"
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[var(--ed-accent)] hover:text-[var(--ed-accent-bright)] transition"
         >
           View All{certificates.length > 0 ? ` (${certificates.length})` : ""}{" "}
           <ArrowRight className="w-4 h-4" />
@@ -54,15 +54,22 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.14 }}
-          className="editorial-surface rounded-3xl border-dashed border-white/15 p-10 text-center space-y-2"
+          className="editorial-surface rounded-3xl border-dashed p-10 text-center space-y-2"
         >
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffd447]/10 border border-[#ffd447]/25 text-[#ffd447]">
+          <span
+            className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border"
+            style={{
+              backgroundColor: "var(--ed-gold-soft)",
+              borderColor: "var(--ed-gold-border)",
+              color: "var(--ed-gold)",
+            }}
+          >
             <Award className="h-5 w-5" />
           </span>
-          <p className="text-base font-semibold text-[#f3efe7]">
+          <p className="text-base font-semibold text-[var(--ed-ink)]">
             No certificates published yet
           </p>
-          <p className="text-xs sm:text-sm text-[#8a877f] max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[var(--ed-ink-3)] max-w-md mx-auto">
             Upload certificates or documents in Admin Studio and assign them to Certificates to display them here.
           </p>
         </motion.div>
@@ -89,9 +96,9 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
                 }
               }}
               aria-label={`Preview certificate: ${cert.title}`}
-              className="group editorial-card cursor-pointer rounded-2xl overflow-hidden hover:-translate-y-1 flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7fb398]"
+              className="group editorial-card cursor-pointer rounded-2xl overflow-hidden hover:-translate-y-1 flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ed-accent)]"
             >
-              <div className="relative aspect-[4/3] bg-[#161a22] overflow-hidden">
+              <div className="relative aspect-[4/3] bg-[var(--ed-media-bg)] overflow-hidden">
                 {cert.media_type === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -111,29 +118,29 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center justify-center bg-[#0e1116] text-[#8a877f]">
+                      <div className="h-full w-full flex items-center justify-center bg-[var(--ed-media-bg)] text-[var(--ed-ink-3)]">
                         <Film className="w-8 h-8" />
                       </div>
                     )}
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/30">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3efe7] text-[#0e1116] shadow-md">
-                        <Play className="w-4 h-4 fill-[#0e1116] ml-0.5" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ed-btn-bg)] text-[var(--ed-btn-ink)] shadow-md">
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
                       </span>
                     </span>
                   </>
                 ) : (
                   <div className="h-full w-full flex flex-col items-center justify-center gap-2 p-4 text-center">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.05] border border-white/12 text-[#9bcab1] group-hover:scale-105 transition-transform">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--ed-surface-tint)] border border-[var(--ed-border-strong)] text-[var(--ed-accent)] group-hover:scale-105 transition-transform">
                       <FileText className="w-6 h-6" />
                     </span>
-                    <span className="rounded-full bg-white/[0.06] border border-white/10 px-2.5 py-0.5 text-[10px] font-mono-meta uppercase text-[#c4c0b7]">
+                    <span className="rounded-full bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] px-2.5 py-0.5 text-[10px] font-mono-meta uppercase text-[var(--ed-ink-2)]">
                       {cert.file_name.split(".").pop() ?? "PDF"} · {formatFileSize(cert.file_size)}
                     </span>
                   </div>
                 )}
 
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 transition-colors duration-300">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f3efe7] px-3 py-1 text-[11px] font-semibold text-[#0e1116] shadow-md opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/32 transition-colors duration-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ed-btn-bg)] px-3 py-1 text-[11px] font-semibold text-[var(--ed-btn-ink)] shadow-md opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
                     <Eye className="w-3.5 h-3.5" />
                     Preview
                   </span>
@@ -141,10 +148,10 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
               </div>
 
               <div className="p-3.5 flex-1 flex flex-col justify-between gap-1.5">
-                <h3 className="text-sm font-semibold text-[#f3efe7] leading-snug line-clamp-1 group-hover:text-[#9bcab1] transition-colors">
+                <h3 className="text-sm font-semibold text-[var(--ed-ink)] leading-snug line-clamp-1 group-hover:text-[var(--ed-accent)] transition-colors">
                   {cert.title}
                 </h3>
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#8a877f]">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--ed-ink-3)]">
                   <span className="truncate">
                     {cert.caption || cert.category?.name || "Certificate"}
                   </span>

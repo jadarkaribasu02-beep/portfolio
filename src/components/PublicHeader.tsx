@@ -8,6 +8,7 @@ import {
   LayoutGroup,
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
 } from "framer-motion";
 import {
@@ -19,12 +20,15 @@ import {
   Images,
   Lock,
   Menu,
+  Moon,
   Sparkles,
+  Sun,
   User,
   Wrench,
   X,
 } from "lucide-react";
 import { scrollToSectionElement } from "@/components/SmoothScrollProvider";
+import { usePortfolioTheme } from "@/components/ThemeProvider";
 
 interface NavDropdownItem {
   href: string;
@@ -83,6 +87,9 @@ export function PublicHeader({
   avatarUrl: string | null;
 }) {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
+  const { theme, mounted, toggleTheme } = usePortfolioTheme();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
@@ -242,20 +249,22 @@ export function PublicHeader({
   };
 
   const displaySrc = !imgFailed && avatarUrl ? avatarUrl : "/images/favicon-portrait.png";
+  const nextModeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -14 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="fixed top-3 inset-x-0 z-40 px-3 sm:px-5 pointer-events-none"
     >
       <div
-        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border backdrop-blur-xl transition-all duration-300 ${
-          scrolled
-            ? "border-white/15 bg-[#12161d]/88 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]"
-            : "border-white/10 bg-[#11151b]/65 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)]"
-        }`}
+        className="pointer-events-auto mx-auto max-w-6xl rounded-full border backdrop-blur-xl"
+        style={{
+          backgroundColor: scrolled ? "var(--ed-nav-bg-scrolled)" : "var(--ed-nav-bg)",
+          borderColor: scrolled ? "var(--ed-border-strong)" : "var(--ed-border)",
+          boxShadow: scrolled ? "var(--ed-shadow-nav-scrolled)" : "var(--ed-shadow-nav)",
+        }}
       >
         <div className="flex items-center justify-between px-3 sm:px-4 h-12">
           {/* Dynamic Portrait Logo + Name */}
@@ -269,14 +278,14 @@ export function PublicHeader({
               src={displaySrc}
               alt={ownerName}
               onError={() => setImgFailed(true)}
-              className="h-7 w-7 rounded-full object-cover object-top ring-1 ring-white/25 bg-[#1a2029] transition-transform duration-300 group-hover:scale-105"
+              className="h-7 w-7 rounded-full object-cover object-top ring-1 ring-[var(--ed-border-strong)] bg-[var(--ed-media-bg)] transition-transform duration-300 group-hover:scale-105"
             />
-            <span className="font-script-name text-xl text-[#f3efe7] whitespace-nowrap leading-none pt-0.5">
+            <span className="font-script-name text-xl text-[var(--ed-ink)] whitespace-nowrap leading-none pt-0.5 transition-colors duration-300">
               {ownerName}
             </span>
           </Link>
 
-          {/* Desktop Animated Dark Glass Navigation */}
+          {/* Desktop Animated Glass Navigation */}
           <LayoutGroup id="public-desktop-nav">
             <nav
               aria-label="Primary"
@@ -304,31 +313,31 @@ export function PublicHeader({
                         aria-expanded={aboutDropdownOpen}
                         aria-haspopup="menu"
                         onClick={() => setAboutDropdownOpen((open) => !open)}
-                        className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors duration-150 ${
+                        className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors duration-200 ${
                           active
-                            ? "text-[#0e1116]"
-                            : "text-[#c4c0b7] hover:text-[#f5f0e6]"
+                            ? "text-[var(--ed-chip-active-ink)]"
+                            : "text-[var(--ed-ink-2)] hover:text-[var(--ed-ink)]"
                         }`}
                       >
                         {hovered && !active && (
                           <motion.span
                             layoutId="nav-hover-pill"
                             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-full bg-white/[0.08]"
+                            className="absolute inset-0 rounded-full bg-[var(--ed-surface-tint-hover)]"
                           />
                         )}
                         {active && (
                           <motion.span
                             layoutId="nav-active-pill"
                             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                            className="absolute inset-0 rounded-full bg-[#f3efe7] shadow-xs"
+                            className="absolute inset-0 rounded-full bg-[var(--ed-chip-active-bg)] shadow-xs"
                           />
                         )}
                         {active && (
                           <motion.span
                             layoutId="nav-active-underline"
                             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-[#7fb398]"
+                            className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-[var(--ed-accent)]"
                           />
                         )}
                         <item.icon className="relative z-10 w-3.5 h-3.5 hidden lg:inline-block" />
@@ -340,7 +349,7 @@ export function PublicHeader({
                         />
                       </button>
 
-                      {/* Smooth Dark Glassmorphism Dropdown */}
+                      {/* Smooth Theme-Aware Glassmorphism Dropdown */}
                       <AnimatePresence>
                         {aboutDropdownOpen && (
                           <motion.div
@@ -351,7 +360,13 @@ export function PublicHeader({
                             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-60 z-50"
                           >
-                            <div className="rounded-2xl border border-white/15 bg-[#12161e]/95 backdrop-blur-xl shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] p-1.5 space-y-0.5">
+                            <div
+                              className="rounded-2xl border border-[var(--ed-border-strong)] backdrop-blur-xl p-1.5 space-y-0.5"
+                              style={{
+                                backgroundColor: "var(--ed-dropdown-bg)",
+                                boxShadow: "var(--ed-shadow-nav-scrolled)",
+                              }}
+                            >
                               {item.dropdown.map((sub) => {
                                 const subActive =
                                   (pathname === "/" && activeSection === sub.sectionId) ||
@@ -366,18 +381,18 @@ export function PublicHeader({
                                     }
                                     className={`group flex items-start gap-2.5 rounded-xl px-3 py-2.5 transition-all duration-150 ${
                                       subActive
-                                        ? "bg-white/[0.08] text-[#f5f0e6]"
-                                        : "text-[#c4c0b7] hover:bg-white/[0.05] hover:text-[#f5f0e6]"
+                                        ? "bg-[var(--ed-surface-tint-hover)] text-[var(--ed-ink)]"
+                                        : "text-[var(--ed-ink-2)] hover:bg-[var(--ed-surface-tint)] hover:text-[var(--ed-ink)]"
                                     }`}
                                   >
-                                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#7fb398]/12 border border-[#7fb398]/25 text-[#9bcab1] group-hover:scale-105 transition-transform">
+                                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--ed-accent-soft)] border border-[var(--ed-accent-border)] text-[var(--ed-accent)] group-hover:scale-105 transition-transform">
                                       <sub.icon className="w-3.5 h-3.5" />
                                     </span>
                                     <span className="min-w-0">
-                                      <span className="block text-xs font-semibold leading-snug text-[#f3efe7]">
+                                      <span className="block text-xs font-semibold leading-snug text-[var(--ed-ink)]">
                                         {sub.label}
                                       </span>
-                                      <span className="block text-[11px] text-[#8a877f] leading-tight mt-0.5">
+                                      <span className="block text-[11px] text-[var(--ed-ink-3)] leading-tight mt-0.5">
                                         {sub.description}
                                       </span>
                                     </span>
@@ -398,31 +413,31 @@ export function PublicHeader({
                     href={item.href}
                     onClick={(e) => scrollOrNavigate(e, item.href, item.sectionId)}
                     onMouseEnter={() => setHoveredHref(item.href)}
-                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 ${
+                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200 ${
                       active
-                        ? "text-[#0e1116]"
-                        : "text-[#c4c0b7] hover:text-[#f5f0e6]"
+                        ? "text-[var(--ed-chip-active-ink)]"
+                        : "text-[var(--ed-ink-2)] hover:text-[var(--ed-ink)]"
                     }`}
                   >
                     {hovered && !active && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-white/[0.08]"
+                        className="absolute inset-0 rounded-full bg-[var(--ed-surface-tint-hover)]"
                       />
                     )}
                     {active && (
                       <motion.span
                         layoutId="nav-active-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-[#f3efe7] shadow-xs"
+                        className="absolute inset-0 rounded-full bg-[var(--ed-chip-active-bg)] shadow-xs"
                       />
                     )}
                     {active && (
                       <motion.span
                         layoutId="nav-active-underline"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-[#7fb398]"
+                        className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-[var(--ed-accent)]"
                       />
                     )}
                     <item.icon className="relative z-10 w-3.5 h-3.5 hidden lg:inline-block" />
@@ -433,20 +448,58 @@ export function PublicHeader({
             </nav>
           </LayoutGroup>
 
-          {/* Compact Admin Pill & Mobile Toggle */}
+          {/* Theme Toggle + Admin Pill + Mobile Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={mounted ? nextModeLabel : "Toggle color theme"}
+              title={mounted ? nextModeLabel : "Toggle color theme"}
+              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[var(--ed-border-strong)] bg-[var(--ed-surface-tint)] text-[var(--ed-ink)] hover:border-[var(--ed-accent-border)] hover:bg-[var(--ed-accent-soft)] transition-all duration-200 cursor-pointer overflow-hidden"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {mounted ? (
+                  theme === "dark" ? (
+                    <motion.span
+                      key="sun"
+                      initial={prefersReducedMotion ? false : { rotate: -60, scale: 0.6, opacity: 0 }}
+                      animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { rotate: 60, scale: 0.6, opacity: 0 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+                      className="flex items-center justify-center text-[#ffd447]"
+                    >
+                      <Sun className="w-3.5 h-3.5" />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="moon"
+                      initial={prefersReducedMotion ? false : { rotate: 60, scale: 0.6, opacity: 0 }}
+                      animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { rotate: -60, scale: 0.6, opacity: 0 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+                      className="flex items-center justify-center text-[var(--ed-ink)]"
+                    >
+                      <Moon className="w-3.5 h-3.5" />
+                    </motion.span>
+                  )
+                ) : (
+                  <span className="h-3.5 w-3.5 rounded-full bg-[var(--ed-border-strong)] opacity-40" />
+                )}
+              </AnimatePresence>
+            </button>
+
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-[#e6e1d7] hover:border-[#7fb398]/50 hover:text-white hover:bg-white/[0.08] transition-all duration-200"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--ed-border-strong)] bg-[var(--ed-surface-tint)] px-3 py-1 text-[11px] font-semibold text-[var(--ed-ink)] hover:border-[var(--ed-accent-border)] hover:bg-[var(--ed-accent-soft)] transition-all duration-200"
             >
-              <Lock className="w-3 h-3 text-[#8cc2a6]" />
+              <Lock className="w-3 h-3 text-[var(--ed-accent)]" />
               Admin
             </Link>
 
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className="md:hidden rounded-full border border-white/15 bg-white/[0.06] p-1.5 text-[#f3efe7] hover:bg-white/[0.12] transition"
+              className="md:hidden rounded-full border border-[var(--ed-border-strong)] bg-[var(--ed-surface-tint)] p-1.5 text-[var(--ed-ink)] hover:bg-[var(--ed-surface-tint-hover)] transition"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -456,7 +509,7 @@ export function PublicHeader({
         </div>
       </div>
 
-      {/* Smooth Dark Glass Mobile Menu */}
+      {/* Smooth Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -464,7 +517,11 @@ export function PublicHeader({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto md:hidden mx-auto max-w-6xl mt-2 rounded-2xl border border-white/15 bg-[#12161e]/95 backdrop-blur-xl shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)] px-3 py-2.5 space-y-1 overflow-hidden"
+            className="pointer-events-auto md:hidden mx-auto max-w-6xl mt-2 rounded-2xl border border-[var(--ed-border-strong)] backdrop-blur-xl px-3 py-2.5 space-y-1 overflow-hidden"
+            style={{
+              backgroundColor: "var(--ed-dropdown-bg)",
+              boxShadow: "var(--ed-shadow-nav-scrolled)",
+            }}
           >
             {NAV_LINKS.map((item, idx) => {
               const active = isNavItemActive(item);
@@ -484,8 +541,8 @@ export function PublicHeader({
                       aria-expanded={mobileAboutOpen}
                       className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
                         active
-                          ? "bg-[#f3efe7] text-[#0e1116]"
-                          : "text-[#d5d1c8] hover:bg-white/[0.06]"
+                          ? "bg-[var(--ed-chip-active-bg)] text-[var(--ed-chip-active-ink)]"
+                          : "text-[var(--ed-ink-2)] hover:bg-[var(--ed-surface-tint)] hover:text-[var(--ed-ink)]"
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -515,9 +572,9 @@ export function PublicHeader({
                               onClick={(e) =>
                                 scrollOrNavigate(e, sub.href, sub.sectionId, true)
                               }
-                              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#b9b5ab] hover:bg-white/[0.06] hover:text-[#f5f0e6]"
+                              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[var(--ed-ink-2)] hover:bg-[var(--ed-surface-tint)] hover:text-[var(--ed-ink)]"
                             >
-                              <sub.icon className="w-3.5 h-3.5 text-[#8cc2a6]" />
+                              <sub.icon className="w-3.5 h-3.5 text-[var(--ed-accent)]" />
                               {sub.label}
                             </Link>
                           ))}
@@ -540,8 +597,8 @@ export function PublicHeader({
                     onClick={(e) => scrollOrNavigate(e, item.href, item.sectionId, true)}
                     className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
                       active
-                        ? "bg-[#f3efe7] text-[#0e1116]"
-                        : "text-[#d5d1c8] hover:bg-white/[0.06]"
+                        ? "bg-[var(--ed-chip-active-bg)] text-[var(--ed-chip-active-ink)]"
+                        : "text-[var(--ed-ink-2)] hover:bg-[var(--ed-surface-tint)] hover:text-[var(--ed-ink)]"
                     }`}
                   >
                     <item.icon className="w-3.5 h-3.5" />
@@ -553,9 +610,9 @@ export function PublicHeader({
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#f3efe7] bg-white/[0.05] border border-white/10 mt-1.5"
+              className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--ed-ink)] bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] mt-1.5"
             >
-              <Lock className="w-3.5 h-3.5 text-[#8cc2a6]" />
+              <Lock className="w-3.5 h-3.5 text-[var(--ed-accent)]" />
               Admin Studio
             </Link>
           </motion.div>

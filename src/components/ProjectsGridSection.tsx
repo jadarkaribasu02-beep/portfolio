@@ -34,16 +34,16 @@ export function ProjectsGridSection({
             <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
               Engineering Showcase
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
               Featured Projects
             </h2>
-            <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+            <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
               Selected builds, experiments, and live demos.
             </p>
           </div>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[#9bcab1] hover:text-[#c7e6d6] transition"
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[var(--ed-accent)] hover:text-[var(--ed-accent-bright)] transition"
           >
             All Projects{typeof totalCount === "number" && totalCount > 0 ? ` (${totalCount})` : ""}{" "}
             <ArrowRight className="w-4 h-4" />
@@ -56,13 +56,13 @@ export function ProjectsGridSection({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.14 }}
-          className="editorial-surface rounded-3xl border-dashed border-white/15 p-10 text-center"
+          className="editorial-surface rounded-3xl border-dashed p-10 text-center"
         >
-          <FolderKanban className="w-9 h-9 text-[#8cc2a6] mx-auto mb-3" />
-          <p className="text-base font-semibold text-[#f3efe7]">
+          <FolderKanban className="w-9 h-9 text-[var(--ed-accent)] mx-auto mb-3" />
+          <p className="text-base font-semibold text-[var(--ed-ink)]">
             No projects published yet
           </p>
-          <p className="text-sm text-[#8a877f] mt-1 max-w-md mx-auto">
+          <p className="text-sm text-[var(--ed-ink-3)] mt-1 max-w-md mx-auto">
             Create your projects in the Admin Studio and attach screenshots, demo videos, and documentation.
           </p>
           <Link
@@ -89,7 +89,7 @@ export function ProjectsGridSection({
             >
               <Link
                 href={`/projects/${project.slug}`}
-                className="block aspect-[16/10] bg-[#161a22] overflow-hidden relative shrink-0"
+                className="block aspect-[16/10] bg-[var(--ed-media-bg)] overflow-hidden relative shrink-0"
               >
                 {project.cover_media?.public_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -100,15 +100,21 @@ export function ProjectsGridSection({
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   />
                 ) : (
-                  <div className="h-full w-full flex items-center justify-center text-[#8a877f]/50">
+                  <div className="h-full w-full flex items-center justify-center text-[var(--ed-ink-3)]">
                     <FolderKanban className="w-8 h-8" />
                   </div>
                 )}
-                <span className="absolute top-2.5 left-2.5 rounded-full bg-[#0b0d10]/80 border border-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold text-[#f3efe7] max-w-[80%] truncate">
+                <span
+                  className="absolute top-2.5 left-2.5 rounded-full border border-[var(--ed-border-strong)] backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ed-ink)] max-w-[80%] truncate"
+                  style={{ backgroundColor: "var(--ed-overlay-pill)" }}
+                >
                   {project.category_label}
                 </span>
                 {project.media_links.length > 0 && (
-                  <span className="absolute bottom-2 right-2 rounded-full bg-[#0b0d10]/80 border border-white/12 px-2 py-0.5 text-[10px] font-mono-meta text-[#d6d2c8]">
+                  <span
+                    className="absolute bottom-2 right-2 rounded-full border border-[var(--ed-border)] px-2 py-0.5 text-[10px] font-mono-meta text-[var(--ed-ink)]"
+                    style={{ backgroundColor: "var(--ed-overlay-pill)" }}
+                  >
                     {project.media_links.length} media
                   </span>
                 )}
@@ -117,12 +123,12 @@ export function ProjectsGridSection({
               <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <Link href={`/projects/${project.slug}`}>
-                    <h3 className="text-base font-semibold text-[#f3efe7] leading-snug line-clamp-1 group-hover:text-[#9bcab1] transition-colors">
+                    <h3 className="text-base font-semibold text-[var(--ed-ink)] leading-snug line-clamp-1 group-hover:text-[var(--ed-accent)] transition-colors">
                       {project.title}
                     </h3>
                   </Link>
                   {(project.tagline || project.description) && (
-                    <p className="text-xs text-[#a5a299] leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[var(--ed-ink-2)] leading-relaxed line-clamp-2">
                       {project.tagline || project.description}
                     </p>
                   )}
@@ -132,13 +138,13 @@ export function ProjectsGridSection({
                       {project.tech_stack.slice(0, 3).map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md bg-white/[0.04] border border-white/10 px-2 py-0.5 text-[10px] font-mono-meta text-[#c4c0b7]"
+                          className="rounded-md bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] px-2 py-0.5 text-[10px] font-mono-meta text-[var(--ed-ink-2)]"
                         >
                           {tech}
                         </span>
                       ))}
                       {project.tech_stack.length > 3 && (
-                        <span className="rounded-md bg-white/[0.03] border border-white/8 px-1.5 py-0.5 text-[10px] font-mono-meta text-[#8a877f]">
+                        <span className="rounded-md bg-[var(--ed-surface-tint)] border border-[var(--ed-border-soft)] px-1.5 py-0.5 text-[10px] font-mono-meta text-[var(--ed-ink-3)]">
                           +{project.tech_stack.length - 3}
                         </span>
                       )}
@@ -146,20 +152,20 @@ export function ProjectsGridSection({
                   )}
                 </div>
 
-                <div className="pt-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-[var(--ed-border-soft)] flex items-center justify-between gap-2">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9bcab1] hover:text-[#c7e6d6] transition"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ed-accent)] hover:text-[var(--ed-accent-bright)] transition"
                   >
                     Details <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                   </Link>
-                  <div className="flex items-center gap-2.5 text-[#9c9991]">
+                  <div className="flex items-center gap-2.5 text-[var(--ed-ink-3)]">
                     {project.github_url && (
                       <a
                         href={project.github_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="hover:text-[#f5f0e6] transition"
+                        className="hover:text-[var(--ed-ink)] transition"
                         title="GitHub Repository"
                         aria-label={`${project.title} GitHub`}
                       >
@@ -171,7 +177,7 @@ export function ProjectsGridSection({
                         href={project.live_demo_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="hover:text-[#9bcab1] transition"
+                        className="hover:text-[var(--ed-accent)] transition"
                         title="Live Demo"
                         aria-label={`${project.title} Live Demo`}
                       >

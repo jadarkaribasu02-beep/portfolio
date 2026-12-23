@@ -24,14 +24,12 @@ const MONTH_NAMES = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-// Muted sage-to-emerald pastel palette suited to the dark charcoal editorial canvas
-const LEVEL_COLORS: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "bg-white/[0.045] border-white/[0.06]",
-  1: "bg-[#234134] border-[#2d5645]",
-  2: "bg-[#3d735b] border-[#4b8a6d]",
-  3: "bg-[#65ab89] border-[#79be9d]",
-  4: "bg-[#9fd7bb] border-[#b7e5ce]",
-};
+function getHeatmapCellStyle(level: 0 | 1 | 2 | 3 | 4): React.CSSProperties {
+  return {
+    backgroundColor: `var(--ed-hm-${level})`,
+    borderColor: `var(--ed-hm-${level}-border)`,
+  };
+}
 
 function extractGithubUsername(rawUrl: string | null | undefined): string {
   const trimmed = (rawUrl ?? "").trim();
@@ -177,10 +175,10 @@ export function ContributionActivitySection({
           <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
             Open Source &amp; Commits
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
             Contribution Activity
           </h2>
-          <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+          <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
             Daily shipping cadence over the past year.
           </p>
         </div>
@@ -190,11 +188,11 @@ export function ContributionActivitySection({
             href={`https://github.com/${encodeURIComponent(username)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="group editorial-surface inline-flex items-center gap-2 self-start sm:self-auto rounded-full px-4 py-1.5 text-xs font-semibold text-[#e6e1d7] hover:border-[#7fb398]/50 hover:text-white transition"
+            className="group editorial-surface inline-flex items-center gap-2 self-start sm:self-auto rounded-full px-4 py-1.5 text-xs font-semibold text-[var(--ed-ink)] hover:border-[var(--ed-accent-border)] transition"
           >
-            <Github className="w-3.5 h-3.5 text-[#9bcab1]" />
+            <Github className="w-3.5 h-3.5 text-[var(--ed-accent)]" />
             <span>@{username}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#8a877f] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#9bcab1]" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ed-ink-3)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ed-accent)]" />
           </a>
         )}
       </motion.div>
@@ -208,30 +206,30 @@ export function ContributionActivitySection({
       >
         {!username ? (
           <div className="py-8 text-center space-y-1.5">
-            <GitCommitHorizontal className="w-7 h-7 text-[#8a877f] mx-auto" />
-            <p className="text-sm font-semibold text-[#f3efe7]">
+            <GitCommitHorizontal className="w-7 h-7 text-[var(--ed-ink-3)] mx-auto" />
+            <p className="text-sm font-semibold text-[var(--ed-ink)]">
               GitHub profile URL not configured yet
             </p>
-            <p className="text-xs text-[#8a877f]">
+            <p className="text-xs text-[var(--ed-ink-3)]">
               Add your GitHub URL in Admin Settings to display your live contribution graph.
             </p>
           </div>
         ) : loading ? (
           <div className="space-y-4 animate-pulse">
-            <div className="h-4 w-52 rounded-full bg-white/[0.08]" />
-            <div className="h-[116px] w-full rounded-2xl bg-white/[0.04]" />
+            <div className="h-4 w-52 rounded-full bg-[var(--ed-surface-tint-hover)]" />
+            <div className="h-[116px] w-full rounded-2xl bg-[var(--ed-surface-tint)]" />
           </div>
         ) : error || weeks.length === 0 ? (
           <div className="py-8 text-center space-y-2">
-            <GitCommitHorizontal className="w-7 h-7 text-[#8a877f] mx-auto" />
-            <p className="text-sm font-semibold text-[#f3efe7]">
+            <GitCommitHorizontal className="w-7 h-7 text-[var(--ed-ink-3)] mx-auto" />
+            <p className="text-sm font-semibold text-[var(--ed-ink)]">
               {error || "No contribution data available."}
             </p>
             <a
               href={`https://github.com/${encodeURIComponent(username)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9bcab1] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ed-accent)] hover:underline"
             >
               View contributions directly on GitHub <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
@@ -239,18 +237,18 @@ export function ContributionActivitySection({
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[#b9b5ab]">
-                <span className="font-semibold text-[#f5f0e6] font-mono-meta">
+              <p className="text-sm text-[var(--ed-ink-2)]">
+                <span className="font-semibold text-[var(--ed-ink)] font-mono-meta">
                   {totalLastYear?.toLocaleString() ?? 0}
                 </span>{" "}
                 contributions in the last year
               </p>
 
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-meta text-[#b9b5ab]">
-                <span className="rounded-full bg-white/[0.04] border border-white/10 px-2.5 py-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-meta text-[var(--ed-ink-2)]">
+                <span className="rounded-full bg-[var(--ed-surface-tint)] border border-[var(--ed-border)] px-2.5 py-0.5">
                   {activeDays} active days
                 </span>
-                <span className="rounded-full bg-[#7fb398]/12 border border-[#7fb398]/28 px-2.5 py-0.5 text-[#b2dec6]">
+                <span className="rounded-full bg-[var(--ed-accent-soft)] border border-[var(--ed-accent-border)] px-2.5 py-0.5 text-[var(--ed-accent-bright)]">
                   Best streak: {longestStreak}d
                 </span>
               </div>
@@ -258,7 +256,7 @@ export function ContributionActivitySection({
 
             <div className="overflow-x-auto pb-2" data-lenis-prevent>
               <div className="inline-block min-w-max">
-                <div className="relative h-4 mb-1.5 ml-8 text-[10px] font-mono-meta text-[#8a877f]">
+                <div className="relative h-4 mb-1.5 ml-8 text-[10px] font-mono-meta text-[var(--ed-ink-3)]">
                   {monthLabels.map((m) => (
                     <span
                       key={`${m.label}-${m.colIndex}`}
@@ -271,7 +269,7 @@ export function ContributionActivitySection({
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <div className="grid grid-rows-7 gap-[3px] text-[10px] font-mono-meta text-[#8a877f] w-6 leading-none select-none">
+                  <div className="grid grid-rows-7 gap-[3px] text-[10px] font-mono-meta text-[var(--ed-ink-3)] w-6 leading-none select-none">
                     <span className="h-[11px]" />
                     <span className="h-[11px] flex items-center">Mon</span>
                     <span className="h-[11px]" />
@@ -302,7 +300,8 @@ export function ContributionActivitySection({
                               onMouseEnter={() => setHoveredDay(day)}
                               onMouseLeave={() => setHoveredDay(null)}
                               title={`${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`}
-                              className={`h-[11px] w-[11px] rounded-[3px] border transition-transform duration-150 hover:scale-125 ${LEVEL_COLORS[day.level] ?? LEVEL_COLORS[0]}`}
+                              style={getHeatmapCellStyle(day.level)}
+                              className="h-[11px] w-[11px] rounded-[3px] border transition-transform duration-150 hover:scale-125"
                             />
                           ) : (
                             <span key={`blank-${wIdx}-${dIdx}`} className="h-[11px] w-[11px]" />
@@ -315,7 +314,7 @@ export function ContributionActivitySection({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[11px] text-[#8a877f]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[11px] text-[var(--ed-ink-3)]">
               <span className="font-mono-meta min-h-[16px]">
                 {hoveredDay
                   ? `${hoveredDay.count} contribution${hoveredDay.count === 1 ? "" : "s"} · ${new Date(
@@ -334,7 +333,8 @@ export function ContributionActivitySection({
                 {([0, 1, 2, 3, 4] as const).map((lvl) => (
                   <span
                     key={lvl}
-                    className={`h-[10px] w-[10px] rounded-[2px] border ${LEVEL_COLORS[lvl]}`}
+                    style={getHeatmapCellStyle(lvl)}
+                    className="h-[10px] w-[10px] rounded-[2px] border"
                   />
                 ))}
                 <span>More</span>

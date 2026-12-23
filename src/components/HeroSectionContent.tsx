@@ -29,29 +29,35 @@ export function HeroSectionContent({
   return (
     <section
       id="overview"
-      className="scroll-mt-24 relative min-h-[100svh] flex items-center overflow-hidden bg-[#0b0d10]"
+      className="scroll-mt-24 relative min-h-[100svh] flex items-center overflow-hidden bg-[var(--ed-bg)]"
     >
-      {/* Subtle architectural dark editorial lighting — zero fantasy elements */}
+      {/* Subtle theme-aware editorial ambient washes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_55%_48%_at_76%_48%,rgba(255,204,64,0.08)_0%,rgba(127,179,152,0.04)_38%,transparent_72%)]"
+        className="pointer-events-none absolute -top-10 right-[8%] z-0 h-[34rem] w-[34rem] rounded-full blur-3xl"
+        style={{ backgroundColor: "var(--ed-glow-b)" }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_48%_44%_at_18%_46%,rgba(127,179,152,0.065)_0%,transparent_70%)]"
+        className="pointer-events-none absolute top-[20%] left-[4%] z-0 h-[30rem] w-[30rem] rounded-full blur-3xl"
+        style={{ backgroundColor: "var(--ed-glow-a)" }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent 0%, var(--ed-border-strong) 50%, transparent 100%)",
+        }}
       />
 
       {/* Two-column minimal editorial hero */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12 pt-28 pb-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-center">
-        {/* Left: Expressive Script Name with smooth staggered masked word reveal (NOT typewriter) */}
+        {/* Left: Expressive Script Name with staggered masked word reveal */}
         <div className="lg:col-span-6 text-center lg:text-left">
           <h1
             aria-label={ownerName}
-            className="font-script-name text-[clamp(4.2rem,9.2vw,7.4rem)] font-normal leading-[0.98] tracking-[0.01em] text-[#f5f0e6]"
+            className="font-script-name text-[clamp(4.2rem,9.2vw,7.4rem)] font-normal leading-[0.98] tracking-[0.01em] text-[var(--ed-ink)] transition-colors duration-300"
           >
             {nameWords.map((word, idx) => (
               <span

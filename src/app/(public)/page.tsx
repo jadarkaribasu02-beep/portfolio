@@ -134,16 +134,16 @@ export default async function HomePage() {
               <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
                 Curated Archive
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
                 Gallery
               </h2>
-              <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+              <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
                 Moments, events, and photographs curated for display.
               </p>
             </div>
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[#9bcab1] hover:text-[#c7e6d6] transition"
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[var(--ed-accent)] hover:text-[var(--ed-accent-bright)] transition"
             >
               Full Gallery <ExternalLink className="w-3.5 h-3.5" />
             </Link>

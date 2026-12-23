@@ -7,8 +7,8 @@ import {
   formatInterestRating,
   getInterestCategoryMeta,
   INTEREST_CATEGORY_OPTIONS,
-  sanitizeHttpUrl,
   isValidSpotifyPlaylistUrl,
+  sanitizeHttpUrl,
 } from "@/lib/interest-utils";
 import type {
   InterestCategory,
@@ -29,13 +29,13 @@ function SpotifyLogo({ className }: { className?: string }) {
   );
 }
 
-const DARK_INTEREST_BADGE: Record<InterestCategory, string> = {
-  anime: "bg-[#0b0d10]/80 text-[#f2b8cb] border-white/15",
-  music: "bg-[#0b0d10]/80 text-[#9bcab1] border-white/15",
-  movies_series: "bg-[#0b0d10]/80 text-[#ffd97d] border-white/15",
-  games: "bg-[#0b0d10]/80 text-[#a5d8ff] border-white/15",
-  books: "bg-[#0b0d10]/80 text-[#e0c7a5] border-white/15",
-  other: "bg-[#0b0d10]/80 text-[#d6d2c8] border-white/15",
+const BADGE_COLOR_VAR: Record<InterestCategory, string> = {
+  anime: "var(--ed-badge-anime)",
+  music: "var(--ed-badge-music)",
+  movies_series: "var(--ed-badge-movies)",
+  games: "var(--ed-badge-games)",
+  books: "var(--ed-badge-books)",
+  other: "var(--ed-ink)",
 };
 
 function getEffectiveCover(item: PersonalInterestItem): string | null {
@@ -69,7 +69,7 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
 
   const spotifyCardInner = (
     <div className="group editorial-card flex items-center gap-4 rounded-2xl p-3.5 sm:p-4 hover:-translate-y-0.5 max-w-md w-full">
-      <div className="relative h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-xl border border-white/12 bg-[#161a22] flex items-center justify-center">
+      <div className="relative h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 overflow-hidden rounded-xl border border-[var(--ed-border)] bg-[var(--ed-media-bg)] flex items-center justify-center">
         {spotifyArtUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -79,31 +79,31 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <Music2 className="h-6 w-6 text-[#8cc2a6]" />
+          <Music2 className="h-6 w-6 text-[var(--ed-accent)]" />
         )}
       </div>
 
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center gap-2">
           <SpotifyLogo className="h-4 w-4 shrink-0 text-[#1DB954]" />
-          <span className="truncate text-sm sm:text-base font-semibold tracking-tight text-[#f3efe7]">
+          <span className="truncate text-sm sm:text-base font-semibold tracking-tight text-[var(--ed-ink)]">
             {spotify?.title || "Blur"}
           </span>
         </div>
 
-        <p className="text-xs text-[#8a877f] line-clamp-1">
+        <p className="text-xs text-[var(--ed-ink-3)] line-clamp-1">
           {spotify?.subtitle || "A collection of my favourite sounds."}
         </p>
 
         <div className="flex items-center gap-2 pt-0.5">
           <span aria-hidden="true" className="inline-flex h-3 items-end gap-[2px]">
-            <span className="w-[2px] h-full rounded-full bg-[#7fb398] animate-eq-bar-1" />
-            <span className="w-[2px] h-full rounded-full bg-[#9bcab1] animate-eq-bar-2" />
-            <span className="w-[2px] h-full rounded-full bg-[#ffd447] animate-eq-bar-3" />
-            <span className="w-[2px] h-full rounded-full bg-[#7fb398] animate-eq-bar-4" />
+            <span className="w-[2px] h-full rounded-full bg-[var(--ed-accent)] animate-eq-bar-1" />
+            <span className="w-[2px] h-full rounded-full bg-[var(--ed-accent-bright)] animate-eq-bar-2" />
+            <span className="w-[2px] h-full rounded-full bg-[var(--ed-gold)] animate-eq-bar-3" />
+            <span className="w-[2px] h-full rounded-full bg-[var(--ed-accent)] animate-eq-bar-4" />
           </span>
 
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9bcab1]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ed-accent)]">
             {safeSpotifyUrl ? "Listen on Spotify" : "Spotify link coming soon"}
             {safeSpotifyUrl && (
               <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -119,7 +119,6 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
       id="things-i-love"
       className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8"
     >
-      {/* Editorial Heading + Compact Spotify Collectible Widget */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -131,10 +130,10 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
           <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
             Beyond The Code
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[var(--ed-ink)]">
             Things I Love
           </h2>
-          <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+          <p className="font-serif-editorial italic text-lg sm:text-xl text-[var(--ed-ink-2)]">
             A little collection of things that make me who I am.
           </p>
         </div>
@@ -146,7 +145,7 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Listen to ${spotify?.title || "Blur"} on Spotify`}
-              className="block w-full max-w-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7fb398] rounded-2xl"
+              className="block w-full max-w-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ed-accent)] rounded-2xl"
             >
               {spotifyCardInner}
             </a>
@@ -155,7 +154,6 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
           ))}
       </motion.div>
 
-      {/* Category Filters */}
       {availableCategories.length > 1 && (
         <LayoutGroup id="things-i-love-filter">
           <div className="flex flex-wrap gap-1.5">
@@ -164,15 +162,15 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
               onClick={() => setSelectedCategory("all")}
               className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
                 selectedCategory === "all"
-                  ? "text-[#0e1116] border-transparent"
-                  : "bg-white/[0.03] text-[#c4c0b7] border-white/12 hover:border-[#7fb398]/45 hover:text-white"
+                  ? "text-[var(--ed-chip-active-ink)] border-transparent"
+                  : "bg-[var(--ed-surface-tint)] text-[var(--ed-ink-2)] border-[var(--ed-border-strong)] hover:border-[var(--ed-accent-border)] hover:text-[var(--ed-ink)]"
               }`}
             >
               {selectedCategory === "all" && (
                 <motion.span
                   layoutId="interests-active-pill"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-[#f3efe7]"
+                  className="absolute inset-0 rounded-full bg-[var(--ed-chip-active-bg)]"
                 />
               )}
               <span className="relative z-10">All ({interests.length})</span>
@@ -188,15 +186,15 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
                   onClick={() => setSelectedCategory(opt.value)}
                   className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
                     active
-                      ? "text-[#0e1116] border-transparent"
-                      : "bg-white/[0.03] text-[#c4c0b7] border-white/12 hover:border-[#7fb398]/45 hover:text-white"
+                      ? "text-[var(--ed-chip-active-ink)] border-transparent"
+                      : "bg-[var(--ed-surface-tint)] text-[var(--ed-ink-2)] border-[var(--ed-border-strong)] hover:border-[var(--ed-accent-border)] hover:text-[var(--ed-ink)]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="interests-active-pill"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 rounded-full bg-[#f3efe7]"
+                      className="absolute inset-0 rounded-full bg-[var(--ed-chip-active-bg)]"
                     />
                   )}
                   <span className="relative z-10">
@@ -209,19 +207,18 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
         </LayoutGroup>
       )}
 
-      {/* Editorial Collection Grid */}
       {visibleInterests.length === 0 ? (
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.14 }}
-          className="editorial-surface rounded-3xl border-dashed border-white/15 p-10 text-center space-y-1.5"
+          className="editorial-surface rounded-3xl border-dashed p-10 text-center space-y-1.5"
         >
-          <Heart className="w-6 h-6 text-[#8cc2a6] mx-auto mb-1" />
-          <p className="text-sm sm:text-base font-semibold text-[#f3efe7]">
+          <Heart className="w-6 h-6 text-[var(--ed-accent)] mx-auto mb-1" />
+          <p className="text-sm sm:text-base font-semibold text-[var(--ed-ink)]">
             Curating favourites soon
           </p>
-          <p className="text-xs sm:text-sm text-[#8a877f] max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[var(--ed-ink-3)] max-w-md mx-auto">
             Add anime, music, movies, games, books, and personal picks in Admin Studio → Things I Love.
           </p>
         </motion.div>
@@ -240,11 +237,10 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
               const coverUrl = getEffectiveCover(item);
               const safeLink = sanitizeHttpUrl(item.external_url);
               const ratingLabel = formatInterestRating(item.rating);
-              const badgeClass = DARK_INTEREST_BADGE[item.category] ?? meta.badgeClass;
 
               const cardBody = (
                 <>
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#161a22] relative">
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-[var(--ed-media-bg)] relative">
                     {coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -268,22 +264,29 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
                         }}
                       />
                     ) : (
-                      <div className="h-full w-full flex flex-col items-center justify-center bg-[#141820] text-[#7fb398]/45">
+                      <div className="h-full w-full flex flex-col items-center justify-center bg-[var(--ed-media-bg)] text-[var(--ed-accent)] opacity-60">
                         <Heart className="h-7 w-7" />
                       </div>
                     )}
 
                     <div className="absolute top-3 left-3 flex items-center gap-1.5">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md ${badgeClass}`}
+                        className="rounded-full border border-[var(--ed-border-strong)] px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md"
+                        style={{
+                          backgroundColor: "var(--ed-overlay-pill)",
+                          color: BADGE_COLOR_VAR[item.category] ?? "var(--ed-ink)",
+                        }}
                       >
                         {meta.label}
                       </span>
                     </div>
 
                     {ratingLabel && (
-                      <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#0b0d10]/85 border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-[#f3efe7] backdrop-blur-md">
-                        <Star className="h-2.5 w-2.5 fill-[#ffd447] text-[#ffd447]" />
+                      <span
+                        className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full border border-[var(--ed-border-strong)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ed-ink)] backdrop-blur-md"
+                        style={{ backgroundColor: "var(--ed-overlay-pill)" }}
+                      >
+                        <Star className="h-2.5 w-2.5 fill-[#f5b800] text-[#f5b800]" />
                         {ratingLabel}
                       </span>
                     )}
@@ -292,15 +295,15 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
                   <div className="p-4 flex-1 flex flex-col justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm sm:text-base font-semibold text-[#f3efe7] leading-snug group-hover:text-[#9bcab1] transition-colors">
+                        <h3 className="text-sm sm:text-base font-semibold text-[var(--ed-ink)] leading-snug group-hover:text-[var(--ed-accent)] transition-colors">
                           {item.title}
                         </h3>
                         {safeLink && (
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8a877f] group-hover:text-[#9bcab1] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--ed-ink-3)] group-hover:text-[var(--ed-accent)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         )}
                       </div>
                       {item.description && (
-                        <p className="text-xs text-[#a5a299] leading-relaxed line-clamp-3">
+                        <p className="text-xs text-[var(--ed-ink-2)] leading-relaxed line-clamp-3">
                           {item.description}
                         </p>
                       )}
@@ -327,7 +330,7 @@ export function ThingsILoveSection({ spotify, interests }: ThingsILoveSectionPro
                       href={safeLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex flex-1 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7fb398] rounded-3xl"
+                      className="flex flex-1 flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ed-accent)] rounded-3xl"
                     >
                       {cardBody}
                     </a>

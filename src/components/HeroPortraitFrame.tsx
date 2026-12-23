@@ -10,15 +10,15 @@ interface HeroPortraitFrameProps {
 }
 
 const SPARKLES = [
-  { className: "-top-4 right-12 h-2 w-2 rounded-full bg-[#fffbe0] shadow-[0_0_16px_5px_rgba(255,200,0,0.95)] animate-golden-spark-a" },
-  { className: "top-6 -right-6 h-2.5 w-2.5 rounded-full bg-[#ffe047] shadow-[0_0_18px_6px_rgba(255,180,0,0.92)] animate-golden-spark-b" },
-  { className: "top-1/4 -left-7 h-2 w-2 rounded-full bg-[#fff7c2] shadow-[0_0_14px_4px_rgba(255,204,24,0.9)] animate-golden-spark-c" },
-  { className: "bottom-16 -right-7 h-2 w-2 rounded-full bg-[#ffd43b] shadow-[0_0_16px_5px_rgba(245,166,0,0.92)] animate-golden-spark-a" },
-  { className: "bottom-6 -left-6 h-2.5 w-2.5 rounded-full bg-[#fffbe0] shadow-[0_0_18px_5px_rgba(255,196,0,0.95)] animate-golden-spark-b" },
-  { className: "-bottom-4 left-16 h-2 w-2 rounded-full bg-[#ffe066] shadow-[0_0_14px_4px_rgba(255,184,0,0.92)] animate-golden-spark-c" },
-  { className: "-top-3 left-14 h-2 w-2 rounded-[2px] bg-[#fffef0] shadow-[0_0_14px_4px_rgba(255,216,76,0.98)] animate-golden-glint" },
-  { className: "bottom-24 -left-4 h-1.5 w-1.5 rounded-[2px] bg-[#fff8c4] shadow-[0_0_12px_3px_rgba(255,204,36,0.92)] animate-golden-glint" },
-  { className: "top-1/2 -right-5 h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_14px_4px_rgba(255,216,76,0.96)] animate-golden-spark-c" },
+  { className: "-top-4 right-12 h-2 w-2 rounded-full bg-[#fffbe0] shadow-[0_0_14px_4px_rgba(255,196,0,0.92)] animate-golden-spark-a" },
+  { className: "top-6 -right-6 h-2.5 w-2.5 rounded-full bg-[#ffe047] shadow-[0_0_16px_5px_rgba(255,180,0,0.88)] animate-golden-spark-b" },
+  { className: "top-1/4 -left-7 h-2 w-2 rounded-full bg-[#fff7c2] shadow-[0_0_13px_4px_rgba(245,184,0,0.86)] animate-golden-spark-c" },
+  { className: "bottom-16 -right-7 h-2 w-2 rounded-full bg-[#ffd43b] shadow-[0_0_14px_4px_rgba(245,166,0,0.88)] animate-golden-spark-a" },
+  { className: "bottom-6 -left-6 h-2.5 w-2.5 rounded-full bg-[#fffbe0] shadow-[0_0_16px_5px_rgba(255,196,0,0.9)] animate-golden-spark-b" },
+  { className: "-bottom-4 left-16 h-2 w-2 rounded-full bg-[#ffe066] shadow-[0_0_13px_4px_rgba(255,184,0,0.88)] animate-golden-spark-c" },
+  { className: "-top-3 left-14 h-2 w-2 rounded-[2px] bg-[#fffef0] shadow-[0_0_12px_3px_rgba(245,196,36,0.95)] animate-golden-glint" },
+  { className: "bottom-24 -left-4 h-1.5 w-1.5 rounded-[2px] bg-[#fff8c4] shadow-[0_0_10px_3px_rgba(245,186,20,0.88)] animate-golden-glint" },
+  { className: "top-1/2 -right-5 h-1.5 w-1.5 rounded-full bg-[#fff9d4] shadow-[0_0_12px_3px_rgba(255,204,48,0.92)] animate-golden-spark-c" },
 ];
 
 function getInitials(name: string): string {
@@ -49,10 +49,11 @@ export function HeroPortraitFrame({
       className="relative flex flex-col items-center justify-center select-none"
     >
       <div className="group relative w-[272px] sm:w-[338px] lg:w-[390px] aspect-square">
-        {/* 1. Prominent warm golden external ambient glow */}
+        {/* 1. Prominent warm golden ambient glow (balanced for both light & dark modes) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-12 z-0 rounded-[3.4rem] bg-[radial-gradient(circle_at_50%_50%,rgba(255,204,0,0.42)_0%,rgba(245,158,11,0.22)_42%,rgba(255,212,71,0.06)_64%,transparent_78%)] blur-3xl animate-golden-aura"
+          className="pointer-events-none absolute -inset-12 z-0 rounded-[3.4rem] blur-3xl animate-golden-aura"
+          style={{ background: "var(--ed-portrait-halo)" }}
         />
 
         {/* 2. Subtle tilted golden energy trail arc orbiting outside */}
@@ -63,14 +64,14 @@ export function HeroPortraitFrame({
         >
           <defs>
             <filter
-              id="darkHeroOrbitGlow"
+              id="dualHeroOrbitGlow"
               x="-35%"
               y="-35%"
               width="170%"
               height="170%"
               colorInterpolationFilters="sRGB"
             >
-              <feGaussianBlur stdDeviation="5" result="b" />
+              <feGaussianBlur stdDeviation="4.5" result="b" />
               <feMerge>
                 <feMergeNode in="b" />
                 <feMergeNode in="SourceGraphic" />
@@ -84,7 +85,7 @@ export function HeroPortraitFrame({
               rx="276"
               ry="132"
               fill="none"
-              stroke="rgba(255,212,71,0.2)"
+              stroke="rgba(235,176,12,0.28)"
               strokeWidth="1.2"
             />
             <ellipse
@@ -94,12 +95,12 @@ export function HeroPortraitFrame({
               ry="132"
               pathLength={1000}
               fill="none"
-              stroke="#ffd43b"
-              strokeWidth="3.6"
+              stroke="#f5b800"
+              strokeWidth="3.8"
               strokeLinecap="round"
               strokeDasharray="190 310 150 350"
               opacity="0.95"
-              filter="url(#darkHeroOrbitGlow)"
+              filter="url(#dualHeroOrbitGlow)"
               className={!prefersReducedMotion ? "animate-golden-orbit-a" : undefined}
               style={{ ["--orbit-start" as string]: 0 }}
             />
@@ -110,11 +111,11 @@ export function HeroPortraitFrame({
               ry="132"
               pathLength={1000}
               fill="none"
-              stroke="#fffde0"
+              stroke="#fffbe0"
               strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray="55 445 40 460"
-              opacity="1"
+              opacity="0.98"
               className={!prefersReducedMotion ? "animate-golden-orbit-a" : undefined}
               style={{ ["--orbit-start" as string]: -135 }}
             />
@@ -124,12 +125,12 @@ export function HeroPortraitFrame({
         {/* 3. Wide blurred golden-yellow aura sweeping around all four square edges */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -inset-[10px] z-[5] rounded-[2.65rem] blur-[16px] ${
+          className={`pointer-events-none absolute -inset-[10px] z-[5] rounded-[2.65rem] blur-[15px] ${
             !prefersReducedMotion ? "animate-golden-sweep" : ""
           }`}
           style={{
             background:
-              "conic-gradient(from var(--golden-angle), rgba(255,190,0,0.16) 0deg, #ff9f0a 38deg, #ffe047 82deg, #fffce0 104deg, #ffbf1a 130deg, rgba(255,190,0,0.14) 180deg, #f59e0b 224deg, #ffe04d 264deg, #fffce0 286deg, #ffaa00 318deg, rgba(255,190,0,0.16) 360deg)",
+              "conic-gradient(from var(--golden-angle), rgba(245,176,0,0.18) 0deg, #f59e0b 38deg, #ffd43b 82deg, #fffce0 104deg, #f5a600 130deg, rgba(245,176,0,0.16) 180deg, #f59e0b 224deg, #ffe04d 264deg, #fffce0 286deg, #f59e0b 318deg, rgba(245,176,0,0.18) 360deg)",
           }}
         />
 
@@ -141,7 +142,7 @@ export function HeroPortraitFrame({
           }`}
           style={{
             background:
-              "conic-gradient(from var(--golden-angle), rgba(255,212,71,0.22) 0deg, #ff9f0a 32deg, #ffe047 72deg, #ffffff 96deg, #ffd43b 118deg, rgba(255,212,71,0.18) 172deg, #ff9f0a 214deg, #ffe55c 254deg, #ffffff 278deg, #ffc414 300deg, rgba(255,212,71,0.22) 360deg)",
+              "conic-gradient(from var(--golden-angle), rgba(245,180,0,0.28) 0deg, #f59e0b 32deg, #ffd43b 72deg, #fffdf0 96deg, #f5b800 118deg, rgba(245,180,0,0.24) 172deg, #f59e0b 214deg, #ffe047 254deg, #fffdf0 278deg, #f5a600 300deg, rgba(245,180,0,0.28) 360deg)",
             WebkitMask:
               "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
             WebkitMaskComposite: "xor",
@@ -161,7 +162,10 @@ export function HeroPortraitFrame({
           ))}
 
         {/* 6. Rounded-square portrait container preserving user's real photo */}
-        <div className="relative z-10 h-full w-full overflow-hidden rounded-[2.25rem] border border-white/25 bg-[#12161d] shadow-[0_0_42px_-4px_rgba(255,204,40,0.45),0_30px_70px_-20px_rgba(0,0,0,0.85)]">
+        <div
+          className="relative z-10 h-full w-full overflow-hidden rounded-[2.25rem] border border-[var(--ed-border-strong)] bg-[var(--ed-surface)]"
+          style={{ boxShadow: "var(--ed-portrait-shadow)" }}
+        >
           {!imageFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -171,17 +175,16 @@ export function HeroPortraitFrame({
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#181e28] via-[#12161d] to-[#0e1116]">
-              <span className="font-script-name text-7xl text-[#f3efe7]/90">
+            <div className="flex h-full w-full items-center justify-center bg-[var(--ed-surface)]">
+              <span className="font-script-name text-7xl text-[var(--ed-ink)]">
                 {getInitials(ownerName)}
               </span>
             </div>
           )}
 
-          {/* Subtle dark bottom vignette to ground portrait inside dark editorial frame */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0d10]/32 via-transparent to-white/[0.04]"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/[0.04]"
           />
         </div>
       </div>
