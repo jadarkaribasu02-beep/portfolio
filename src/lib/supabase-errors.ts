@@ -5,11 +5,12 @@ export function formatSupabaseWriteError(
   if (!error) return fallbackMessage;
   const code = error.code ?? "";
   const msg = error.message ?? fallbackMessage;
-  const migrationFile =
-    msg.includes("blur_reels") ||
-    msg.includes("instagram_connections") ||
-    msg.includes("assigned_section") ||
-    msg.includes("visibility_status")
+  const migrationFile = msg.includes("grind_profiles")
+    ? "supabase/migrations/005_grind_profiles.sql"
+    : msg.includes("blur_reels") ||
+        msg.includes("instagram_connections") ||
+        msg.includes("assigned_section") ||
+        msg.includes("visibility_status")
       ? "supabase/migrations/004_blur_reels_and_media_sections.sql"
       : msg.includes("personal_interests") || msg.includes("spotify_playlist_settings")
         ? "supabase/migrations/003_things_i_love.sql"

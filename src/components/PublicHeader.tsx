@@ -83,11 +83,10 @@ export function PublicHeader({
   avatarUrl: string | null;
 }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
-  const [scrolledPastHero, setScrolledPastHero] = useState(!isHome);
+  const [scrolled, setScrolled] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [imgFailed, setImgFailed] = useState(false);
@@ -98,29 +97,13 @@ export function PublicHeader({
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    if (!isHome) {
-      setScrolledPastHero(true);
-      return;
-    }
-    const threshold =
-      typeof window !== "undefined" ? Math.max(460, window.innerHeight * 0.72) : 560;
-    setScrolledPastHero(latest > threshold);
+    setScrolled(latest > 24);
   });
-
-  useEffect(() => {
-    if (!isHome) {
-      setScrolledPastHero(true);
-    } else {
-      const threshold = Math.max(460, window.innerHeight * 0.72);
-      setScrolledPastHero(window.scrollY > threshold);
-    }
-  }, [isHome]);
 
   useEffect(() => {
     setImgFailed(false);
   }, [avatarUrl]);
 
-  // Close desktop dropdown on outside click or Escape
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (
@@ -145,7 +128,6 @@ export function PublicHeader({
     };
   }, []);
 
-  // Scroll-spy for Home Page sections so active pill tracks scroll smoothly
   useEffect(() => {
     if (pathname !== "/") return;
 
@@ -213,12 +195,8 @@ export function PublicHeader({
       }
       return false;
     }
-    if (item.dropdown) {
-      return pathname.startsWith("/gallery");
-    }
-    if (item.sectionId === "certificates") {
-      return pathname.startsWith("/achievements");
-    }
+    if (item.dropdown) return pathname.startsWith("/gallery");
+    if (item.sectionId === "certificates") return pathname.startsWith("/achievements");
     if (item.href.startsWith("/#")) return false;
     return item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
   }
@@ -246,7 +224,6 @@ export function PublicHeader({
         window.history.replaceState(null, "", nextUrl);
       }
     } else if (href === "/#gallery" && pathname !== "/") {
-      // Allow normal link navigation to /#gallery
       setAboutDropdownOpen(false);
       setMobileOpen(false);
     }
@@ -265,7 +242,6 @@ export function PublicHeader({
   };
 
   const displaySrc = !imgFailed && avatarUrl ? avatarUrl : "/images/favicon-portrait.png";
-  const overSky = isHome && !scrolledPastHero;
 
   return (
     <motion.header
@@ -275,10 +251,10 @@ export function PublicHeader({
       className="fixed top-3 inset-x-0 z-40 px-3 sm:px-5 pointer-events-none"
     >
       <div
-        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-200 ${
-          overSky
-            ? "border-white/45 bg-[linear-gradient(120deg,rgba(24,96,196,0.38)_0%,rgba(66,134,228,0.32)_55%,rgba(136,118,214,0.3)_100%)] shadow-[0_10px_30px_-10px_rgba(16,46,120,0.44),inset_0_1px_0_rgba(255,255,255,0.5)]"
-            : "border-white/90 bg-white/82 shadow-[0_12px_32px_-12px_rgba(36,64,136,0.22),inset_0_1px_0_rgba(255,255,255,0.95)]"
+        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border backdrop-blur-xl transition-all duration-300 ${
+          scrolled
+            ? "border-white/15 bg-[#12161d]/88 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]"
+            : "border-white/10 bg-[#11151b]/65 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)]"
         }`}
       >
         <div className="flex items-center justify-between px-3 sm:px-4 h-12">
@@ -293,24 +269,14 @@ export function PublicHeader({
               src={displaySrc}
               alt={ownerName}
               onError={() => setImgFailed(true)}
-              className={`h-7 w-7 rounded-full object-cover object-top shadow-xs transition-transform duration-300 group-hover:scale-105 ${
-                overSky
-                  ? "ring-2 ring-white/80 bg-sky-100"
-                  : "ring-2 ring-sky-200 bg-sky-50"
-              }`}
+              className="h-7 w-7 rounded-full object-cover object-top ring-1 ring-white/25 bg-[#1a2029] transition-transform duration-300 group-hover:scale-105"
             />
-            <span
-              className={`font-display text-base font-semibold tracking-wide whitespace-nowrap ${
-                overSky
-                  ? "text-white drop-shadow-[0_1px_4px_rgba(18,44,108,0.45)]"
-                  : "text-[#172342]"
-              }`}
-            >
+            <span className="font-script-name text-xl text-[#f3efe7] whitespace-nowrap leading-none pt-0.5">
               {ownerName}
             </span>
           </Link>
 
-          {/* Desktop Animated Glass Navigation */}
+          {/* Desktop Animated Dark Glass Navigation */}
           <LayoutGroup id="public-desktop-nav">
             <nav
               aria-label="Primary"
@@ -338,39 +304,31 @@ export function PublicHeader({
                         aria-expanded={aboutDropdownOpen}
                         aria-haspopup="menu"
                         onClick={() => setAboutDropdownOpen((open) => !open)}
-                        className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium cursor-pointer ${
+                        className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors duration-150 ${
                           active
-                            ? "text-white"
-                            : overSky
-                              ? "text-white/95 hover:text-white"
-                              : "text-[#1f3159] hover:text-[#111c36]"
+                            ? "text-[#0e1116]"
+                            : "text-[#c4c0b7] hover:text-[#f5f0e6]"
                         }`}
                       >
                         {hovered && !active && (
                           <motion.span
                             layoutId="nav-hover-pill"
                             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className={`absolute inset-0 rounded-full ${
-                              overSky ? "bg-white/20" : "bg-sky-100/85"
-                            }`}
+                            className="absolute inset-0 rounded-full bg-white/[0.08]"
                           />
                         )}
                         {active && (
                           <motion.span
                             layoutId="nav-active-pill"
                             transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                            className={`absolute inset-0 rounded-full ${
-                              overSky
-                                ? "bg-[#153e85]/78 ring-1 ring-white/45 shadow-[0_2px_12px_rgba(18,52,130,0.4)]"
-                                : "bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] shadow-[0_4px_14px_-4px_rgba(47,93,184,0.5)]"
-                            }`}
+                            className="absolute inset-0 rounded-full bg-[#f3efe7] shadow-xs"
                           />
                         )}
                         {active && (
                           <motion.span
                             layoutId="nav-active-underline"
                             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-gradient-to-r from-[#fff3b0] via-[#ffd466] to-[#f9a8d4]"
+                            className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-[#7fb398]"
                           />
                         )}
                         <item.icon className="relative z-10 w-3.5 h-3.5 hidden lg:inline-block" />
@@ -382,7 +340,7 @@ export function PublicHeader({
                         />
                       </button>
 
-                      {/* Smooth Glassmorphism Dropdown */}
+                      {/* Smooth Dark Glassmorphism Dropdown */}
                       <AnimatePresence>
                         {aboutDropdownOpen && (
                           <motion.div
@@ -393,7 +351,7 @@ export function PublicHeader({
                             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-60 z-50"
                           >
-                            <div className="rounded-2xl border border-white/90 bg-white/88 backdrop-blur-xl shadow-[0_18px_40px_-14px_rgba(24,52,120,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] p-1.5 space-y-0.5">
+                            <div className="rounded-2xl border border-white/15 bg-[#12161e]/95 backdrop-blur-xl shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] p-1.5 space-y-0.5">
                               {item.dropdown.map((sub) => {
                                 const subActive =
                                   (pathname === "/" && activeSection === sub.sectionId) ||
@@ -408,18 +366,18 @@ export function PublicHeader({
                                     }
                                     className={`group flex items-start gap-2.5 rounded-xl px-3 py-2.5 transition-all duration-150 ${
                                       subActive
-                                        ? "bg-gradient-to-r from-sky-100/90 via-purple-50 to-pink-50/90 text-[#172342]"
-                                        : "text-[#24365b] hover:bg-sky-50/90 hover:text-[#172342]"
+                                        ? "bg-white/[0.08] text-[#f5f0e6]"
+                                        : "text-[#c4c0b7] hover:bg-white/[0.05] hover:text-[#f5f0e6]"
                                     }`}
                                   >
-                                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-100 to-purple-100 border border-white/90 text-[#2b62cb] group-hover:scale-105 transition-transform">
+                                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#7fb398]/12 border border-[#7fb398]/25 text-[#9bcab1] group-hover:scale-105 transition-transform">
                                       <sub.icon className="w-3.5 h-3.5" />
                                     </span>
                                     <span className="min-w-0">
-                                      <span className="block text-xs font-semibold leading-snug">
+                                      <span className="block text-xs font-semibold leading-snug text-[#f3efe7]">
                                         {sub.label}
                                       </span>
-                                      <span className="block text-[11px] text-[#55668c] leading-tight mt-0.5">
+                                      <span className="block text-[11px] text-[#8a877f] leading-tight mt-0.5">
                                         {sub.description}
                                       </span>
                                     </span>
@@ -440,39 +398,31 @@ export function PublicHeader({
                     href={item.href}
                     onClick={(e) => scrollOrNavigate(e, item.href, item.sectionId)}
                     onMouseEnter={() => setHoveredHref(item.href)}
-                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                       active
-                        ? "text-white"
-                        : overSky
-                          ? "text-white/95 hover:text-white"
-                          : "text-[#1f3159] hover:text-[#111c36]"
+                        ? "text-[#0e1116]"
+                        : "text-[#c4c0b7] hover:text-[#f5f0e6]"
                     }`}
                   >
                     {hovered && !active && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className={`absolute inset-0 rounded-full ${
-                          overSky ? "bg-white/20" : "bg-sky-100/85"
-                        }`}
+                        className="absolute inset-0 rounded-full bg-white/[0.08]"
                       />
                     )}
                     {active && (
                       <motion.span
                         layoutId="nav-active-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className={`absolute inset-0 rounded-full ${
-                          overSky
-                            ? "bg-[#153e85]/78 ring-1 ring-white/45 shadow-[0_2px_12px_rgba(18,52,130,0.4)]"
-                            : "bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] shadow-[0_4px_14px_-4px_rgba(47,93,184,0.5)]"
-                        }`}
+                        className="absolute inset-0 rounded-full bg-[#f3efe7] shadow-xs"
                       />
                     )}
                     {active && (
                       <motion.span
                         layoutId="nav-active-underline"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-gradient-to-r from-[#fff3b0] via-[#ffd466] to-[#f9a8d4]"
+                        className="absolute bottom-[2px] left-3 right-3 h-[1.5px] rounded-full bg-[#7fb398]"
                       />
                     )}
                     <item.icon className="relative z-10 w-3.5 h-3.5 hidden lg:inline-block" />
@@ -483,28 +433,20 @@ export function PublicHeader({
             </nav>
           </LayoutGroup>
 
-          {/* Compact Glass Admin Pill & Mobile Toggle */}
+          {/* Compact Admin Pill & Mobile Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
             <Link
               href="/admin"
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all duration-200 hover:scale-[1.03] ${
-                overSky
-                  ? "border-white/50 bg-white/20 text-white hover:bg-white/30 hover:border-amber-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.42)]"
-                  : "border-white/95 bg-white/85 text-[#1f3159] hover:border-amber-300 hover:text-[#2b62cb] shadow-xs"
-              }`}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-[#e6e1d7] hover:border-[#7fb398]/50 hover:text-white hover:bg-white/[0.08] transition-all duration-200"
             >
-              <Lock className={`w-3 h-3 ${overSky ? "text-[#ffe596]" : "text-[#2b62cb]"}`} />
+              <Lock className="w-3 h-3 text-[#8cc2a6]" />
               Admin
             </Link>
 
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className={`md:hidden rounded-full border p-1.5 transition ${
-                overSky
-                  ? "border-white/45 bg-white/20 text-white hover:bg-white/30"
-                  : "border-white/90 bg-white/88 text-[#172342] hover:bg-white"
-              }`}
+              className="md:hidden rounded-full border border-white/15 bg-white/[0.06] p-1.5 text-[#f3efe7] hover:bg-white/[0.12] transition"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -514,7 +456,7 @@ export function PublicHeader({
         </div>
       </div>
 
-      {/* Smooth Frosted Glass Mobile Menu */}
+      {/* Smooth Dark Glass Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -522,7 +464,7 @@ export function PublicHeader({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto md:hidden mx-auto max-w-6xl mt-2 rounded-2xl border border-white/90 bg-white/92 backdrop-blur-xl shadow-[0_18px_40px_-16px_rgba(32,58,128,0.28)] px-3 py-2.5 space-y-1 overflow-hidden"
+            className="pointer-events-auto md:hidden mx-auto max-w-6xl mt-2 rounded-2xl border border-white/15 bg-[#12161e]/95 backdrop-blur-xl shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)] px-3 py-2.5 space-y-1 overflow-hidden"
           >
             {NAV_LINKS.map((item, idx) => {
               const active = isNavItemActive(item);
@@ -542,8 +484,8 @@ export function PublicHeader({
                       aria-expanded={mobileAboutOpen}
                       className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
                         active
-                          ? "bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] text-white shadow-xs"
-                          : "text-[#1f3159] hover:bg-sky-100/75"
+                          ? "bg-[#f3efe7] text-[#0e1116]"
+                          : "text-[#d5d1c8] hover:bg-white/[0.06]"
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -573,9 +515,9 @@ export function PublicHeader({
                               onClick={(e) =>
                                 scrollOrNavigate(e, sub.href, sub.sectionId, true)
                               }
-                              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#2c406a] hover:bg-sky-50"
+                              className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#b9b5ab] hover:bg-white/[0.06] hover:text-[#f5f0e6]"
                             >
-                              <sub.icon className="w-3.5 h-3.5 text-[#2b62cb]" />
+                              <sub.icon className="w-3.5 h-3.5 text-[#8cc2a6]" />
                               {sub.label}
                             </Link>
                           ))}
@@ -598,8 +540,8 @@ export function PublicHeader({
                     onClick={(e) => scrollOrNavigate(e, item.href, item.sectionId, true)}
                     className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
                       active
-                        ? "bg-gradient-to-r from-[#2b62cb] via-[#5168e0] to-[#9b5fb2] text-white shadow-xs"
-                        : "text-[#1f3159] hover:bg-sky-100/75"
+                        ? "bg-[#f3efe7] text-[#0e1116]"
+                        : "text-[#d5d1c8] hover:bg-white/[0.06]"
                     }`}
                   >
                     <item.icon className="w-3.5 h-3.5" />
@@ -611,9 +553,9 @@ export function PublicHeader({
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#1e325c] bg-sky-50/90 border border-sky-200/70 mt-1.5"
+              className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#f3efe7] bg-white/[0.05] border border-white/10 mt-1.5"
             >
-              <Lock className="w-3.5 h-3.5 text-[#2b62cb]" />
+              <Lock className="w-3.5 h-3.5 text-[#8cc2a6]" />
               Admin Studio
             </Link>
           </motion.div>

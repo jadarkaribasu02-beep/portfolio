@@ -1,8 +1,6 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { FantasyPetals } from "@/components/FantasyPetals";
-import { HeroParticles } from "@/components/HeroParticles";
 import { HeroPortraitFrame } from "@/components/HeroPortraitFrame";
 import { useWelcomeState } from "@/components/WelcomeExperience";
 
@@ -26,64 +24,80 @@ export function HeroSectionContent({
 
   const shouldAnimate = !prefersReducedMotion;
   const targetState = revealed ? "shown" : "hidden";
+  const nameWords = ownerName.trim().split(/\s+/).filter(Boolean);
 
   return (
     <section
       id="overview"
-      className="scroll-mt-20 relative min-h-[100svh] flex items-center overflow-hidden"
+      className="scroll-mt-24 relative min-h-[100svh] flex items-center overflow-hidden bg-[#0b0d10]"
     >
-      {/* Full-bleed cinematic fantasy landscape background */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/fantasy-hero-bg.jpg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center scale-[1.01]"
-      />
-
-      {/* Gentle readability veil behind left name + smooth pastel feather melting into page below */}
+      {/* Subtle architectural dark editorial lighting — zero fantasy elements */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_48%_42%_at_22%_46%,rgba(26,64,148,0.28)_0%,transparent_72%)]"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_55%_48%_at_76%_48%,rgba(255,204,64,0.08)_0%,rgba(127,179,152,0.04)_38%,transparent_72%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-36 bg-gradient-to-t from-[#dfeeff] via-[#dfeeff]/45 to-transparent"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_48%_44%_at_18%_46%,rgba(127,179,152,0.065)_0%,transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
       />
 
-      {/* Subtle golden/white glowing motes & drifting pink flower petals */}
-      <HeroParticles />
-      <FantasyPetals />
-
-      {/* Two-column minimal hero: Name on the left, Rounded-Square Golden Portrait on the right */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12 pt-28 pb-24 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+      {/* Two-column minimal editorial hero */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12 pt-28 pb-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-center">
+        {/* Left: Expressive Script Name with smooth staggered masked word reveal (NOT typewriter) */}
         <div className="lg:col-span-6 text-center lg:text-left">
-          <motion.h1
-            initial={shouldAnimate ? "hidden" : false}
-            animate={targetState}
-            variants={{
-              hidden: { opacity: 0, y: 20 },
-              shown: {
-                opacity: 1,
-                y: 0,
-                transition: { duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] as const },
-              },
-            }}
-            className="font-script-name text-5xl sm:text-6xl lg:text-[4.65rem] font-bold tracking-[0.02em] text-white leading-[1.04] fantasy-hero-name-shadow"
+          <h1
+            aria-label={ownerName}
+            className="font-script-name text-[clamp(4.2rem,9.2vw,7.4rem)] font-normal leading-[0.98] tracking-[0.01em] text-[#f5f0e6]"
           >
-            {ownerName}
-          </motion.h1>
+            {nameWords.map((word, idx) => (
+              <span
+                key={`${word}-${idx}`}
+                className="inline-block overflow-hidden align-bottom py-2 pr-[0.14em]"
+              >
+                <motion.span
+                  className="inline-block will-change-transform"
+                  initial={
+                    shouldAnimate
+                      ? { opacity: 0, y: "58%", scale: 0.985 }
+                      : false
+                  }
+                  animate={
+                    targetState === "shown"
+                      ? { opacity: 1, y: "0%", scale: 1 }
+                      : { opacity: 0, y: "58%", scale: 0.985 }
+                  }
+                  transition={{
+                    duration: shouldAnimate ? 0.95 : 0,
+                    delay: shouldAnimate ? 0.14 + idx * 0.18 : 0,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  {word}
+                </motion.span>
+                {idx < nameWords.length - 1 ? "\u00A0" : ""}
+              </span>
+            ))}
+          </h1>
         </div>
 
+        {/* Right: Rounded-square real portrait wrapped in prominent golden energy border */}
         <motion.div
-          initial={shouldAnimate ? { opacity: 0, y: 22, scale: 0.97 } : false}
+          initial={shouldAnimate ? { opacity: 0, y: 24, scale: 0.95 } : false}
           animate={
-            revealed
+            targetState === "shown"
               ? { opacity: 1, y: 0, scale: 1 }
-              : { opacity: 0, y: 22, scale: 0.97 }
+              : { opacity: 0, y: 24, scale: 0.95 }
           }
-          transition={{ duration: 0.78, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-6 flex justify-center lg:justify-end lg:pr-8"
+          transition={{
+            duration: shouldAnimate ? 0.9 : 0,
+            delay: shouldAnimate ? 0.28 : 0,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="lg:col-span-6 flex justify-center lg:justify-end lg:pr-6"
         >
           <HeroPortraitFrame
             ownerName={ownerName}

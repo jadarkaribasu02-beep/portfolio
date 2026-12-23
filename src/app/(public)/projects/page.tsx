@@ -8,14 +8,14 @@ export default async function ProjectsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 pb-14 space-y-10">
-      <div className="max-w-3xl">
-        <span className="text-xs font-mono-meta uppercase tracking-wider fantasy-section-kicker">
+      <div className="max-w-3xl space-y-1.5">
+        <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
           Engineering &amp; Product Builds
         </span>
-        <h1 className="font-display text-4xl sm:text-5xl text-[#172342] mt-1">
+        <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#f5f0e6]">
           Projects
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-[#43557a]">
+        <p className="mt-2 font-serif-editorial italic text-lg text-[#b9b5ab]">
           Each project maintains its own live media collection — application screenshots, development photographs, stage presentations, demonstration videos, and documentation.
         </p>
       </div>

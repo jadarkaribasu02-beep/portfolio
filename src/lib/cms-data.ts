@@ -6,6 +6,7 @@ import type {
   AlbumWithDetails,
   BlurReel,
   EducationEntry,
+  GrindProfile,
   LearningItem,
   MediaCategory,
   MediaItem,
@@ -743,5 +744,51 @@ export async function checkMediaSectionMigrationReady(): Promise<{
     .limit(1);
 
   if (error) return { ready: false, reason: "migration_missing" };
+  return { ready: true, reason: null };
+}
+
+export async function getGrindProfiles(options?: {
+  includeHidden?: boolean;
+}): Promise<GrindProfile[]> {
+  const includeHidden = Boolean(options?.includeHidden);
+  const client = await getReadableClient(includeHidden);
+  if (!client) return [];
+
+  let query = client
+    .from("grind_profiles")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (!includeHidden) {
+    query = query.eq("is_visible", true);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return (data as GrindProfile[]).map((row) => ({
+    ...row,
+    extra_stats:
+      row.extra_stats && typeof row.extra_stats === "object" && !Array.isArray(row.extra_stats)
+        ? row.extra_stats
+        : {},
+  }));
+}
+
+export async function checkGrindTableReady(): Promise<{
+  ready: boolean;
+  reason: "env_missing" | "table_missing" | null;
+}> {
+  const { configured } = getSupabasePublicConfig();
+  if (!configured) return { ready: false, reason: "env_missing" };
+
+  const client = await getReadableClient(true);
+  if (!client) return { ready: false, reason: "env_missing" };
+
+  const { error } = await client
+    .from("grind_profiles")
+    .select("*", { count: "exact", head: true });
+
+  if (error) return { ready: false, reason: "table_missing" };
   return { ready: true, reason: null };
 }

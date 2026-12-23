@@ -54,11 +54,11 @@ export function ProjectMediaShowcase({ project }: { project: ProjectWithDetails 
 
   if (groupedSections.length === 0) {
     return (
-      <div className="fantasy-glass rounded-3xl border-dashed border-white/90 p-12 text-center">
-        <p className="text-base font-semibold text-[#172342]">
+      <div className="editorial-surface rounded-3xl border-dashed border-white/15 p-12 text-center">
+        <p className="text-base font-semibold text-[#f3efe7]">
           No media attached to {project.title} yet
         </p>
-        <p className="text-sm text-[#4f6084] mt-1">
+        <p className="text-sm text-[#8a877f] mt-1">
           Upload screenshots, development photographs, presentation shots, or demo videos in Admin Studio → Projects.
         </p>
       </div>
@@ -69,11 +69,11 @@ export function ProjectMediaShowcase({ project }: { project: ProjectWithDetails 
     <div className="space-y-12">
       {groupedSections.map((group) => (
         <section key={group.role} className="space-y-4">
-          <div className="border-b border-white/80 pb-3">
-            <h2 className="text-xl sm:text-2xl font-semibold text-[#172342]">
+          <div className="border-b border-white/[0.08] pb-3">
+            <h2 className="text-xl sm:text-2xl font-semibold text-[#f3efe7]">
               {group.label}
             </h2>
-            <p className="text-xs sm:text-sm text-[#4f6084] mt-0.5">{group.description}</p>
+            <p className="text-xs sm:text-sm text-[#8a877f] mt-0.5">{group.description}</p>
           </div>
 
           <div
@@ -91,10 +91,10 @@ export function ProjectMediaShowcase({ project }: { project: ProjectWithDetails 
                 <div
                   key={link.id}
                   onClick={() => setLightboxIdx(idx)}
-                  className="fantasy-card group cursor-pointer rounded-2xl overflow-hidden hover:-translate-y-0.5"
+                  className="editorial-card group cursor-pointer rounded-2xl overflow-hidden hover:-translate-y-0.5"
                 >
                   {m.media_type === "image" ? (
-                    <div className="aspect-[16/10] bg-gradient-to-br from-sky-100/70 via-purple-50 to-pink-100/70 overflow-hidden">
+                    <div className="aspect-[16/10] bg-[#161a22] overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={m.public_url}
@@ -104,7 +104,7 @@ export function ProjectMediaShowcase({ project }: { project: ProjectWithDetails 
                       />
                     </div>
                   ) : m.media_type === "video" ? (
-                    <div className="relative aspect-video bg-[#172342] overflow-hidden">
+                    <div className="relative aspect-video bg-[#0b0d10] overflow-hidden">
                       {m.thumbnail_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -121,25 +121,25 @@ export function ProjectMediaShowcase({ project }: { project: ProjectWithDetails 
                           className="h-full w-full object-cover opacity-85"
                         />
                       )}
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#172342]/25 group-hover:bg-[#172342]/35 transition">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#172342] shadow-lg group-hover:scale-110 transition">
-                          <Play className="w-6 h-6 fill-[#172342] ml-0.5" />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f3efe7] text-[#0e1116] shadow-lg group-hover:scale-110 transition">
+                          <Play className="w-6 h-6 fill-[#0e1116] ml-0.5" />
                         </span>
                       </div>
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#172342]/75 px-2.5 py-0.5 text-xs font-mono-meta text-white">
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-mono-meta text-white">
                         <Film className="w-3.5 h-3.5" /> {formatDuration(m.duration_seconds)}
                       </span>
                     </div>
                   ) : (
-                    <div className="p-6 bg-gradient-to-br from-sky-100/75 via-white/60 to-pink-100/70 flex items-center gap-4">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/85 border border-white/95 text-[#2f5db8]">
+                    <div className="p-6 bg-[#141820] flex items-center gap-4">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] border border-white/10 text-[#9bcab1]">
                         <FileText className="w-6 h-6" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#172342] truncate">
+                        <p className="text-sm font-semibold text-[#f3efe7] truncate">
                           {m.title}
                         </p>
-                        <p className="text-xs font-mono-meta text-[#55668c]">
+                        <p className="text-xs font-mono-meta text-[#8a877f]">
                           {m.file_name} · {formatFileSize(m.file_size)}
                         </p>
                       </div>
@@ -148,11 +148,11 @@ export function ProjectMediaShowcase({ project }: { project: ProjectWithDetails 
 
                   {m.media_type !== "document" && (
                     <div className="p-4">
-                      <p className="text-sm font-semibold text-[#172342] truncate">
+                      <p className="text-sm font-semibold text-[#f3efe7] truncate">
                         {m.title}
                       </p>
                       {(link.caption_override || m.caption || m.description) && (
-                        <p className="mt-1 text-xs text-[#43557a] line-clamp-2">
+                        <p className="mt-1 text-xs text-[#9c9991] line-clamp-2">
                           {link.caption_override || m.caption || m.description}
                         </p>
                       )}

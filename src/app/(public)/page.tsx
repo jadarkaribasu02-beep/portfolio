@@ -18,6 +18,7 @@ import {
   getCertificateMediaItems,
   getEducationEntries,
   getGalleryMediaItems,
+  getGrindProfiles,
   getLearningItems,
   getPersonalInterests,
   getProjects,
@@ -44,6 +45,7 @@ export default async function HomePage() {
     learningItems,
     spotifySettings,
     personalInterests,
+    grindProfiles,
   ] = await Promise.all([
     getSiteProfile(false),
     getCategories(false),
@@ -57,6 +59,7 @@ export default async function HomePage() {
     getLearningItems({ includeUnpublished: false }),
     getSpotifyPlaylistSettings({ includeUnpublished: false }),
     getPersonalInterests({ includeUnpublished: false }),
+    getGrindProfiles({ includeHidden: false }),
   ]);
 
   const featuredProjects =
@@ -86,8 +89,8 @@ export default async function HomePage() {
 
   return (
     <WelcomeExperience firstName={firstName}>
-      <div className="space-y-20 pb-20">
-        {/* 1. Cinematic Fantasy Hero (positioned behind Welcome Curtain) */}
+      <div className="space-y-24 pb-24">
+        {/* 1. Dark Editorial Hero (positioned behind Welcome Curtain) */}
         <HeroSectionContent
           ownerName={profile.owner_name}
           headline={heroHeadline}
@@ -118,46 +121,47 @@ export default async function HomePage() {
         {/* 5. Personal Interests — Things I Love */}
         <ThingsILoveSection spotify={spotifySettings} interests={personalInterests} />
 
-        {/* 6. Grind — GeeksforGeeks, LeetCode & Codeforces */}
-        <GrindSection />
+        {/* 6. Grind — Database-driven Coding Profiles CMS */}
+        <GrindSection profiles={grindProfiles} />
 
         {/* 7. Section-scoped Gallery (ONLY published items explicitly assigned to Gallery) */}
         <section
           id="gallery"
-          className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6"
+          className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8"
         >
-          <RevealOnScroll className="space-y-6" delay={0.04}>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-mono-meta uppercase tracking-wider fantasy-section-kicker">
-                  Curated Archive
-                </span>
-                <h2 className="font-display text-3xl sm:text-4xl text-[#172342] mt-1">
-                  Gallery
-                </h2>
-              </div>
-              <Link
-                href="/gallery"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2b62cb] hover:text-[#1d4ca6] transition"
-              >
-                Full Gallery <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
+          <RevealOnScroll className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-[11px] font-mono-meta uppercase tracking-[0.2em] editorial-kicker">
+                Curated Archive
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-[#f5f0e6]">
+                Gallery
+              </h2>
+              <p className="font-serif-editorial italic text-lg sm:text-xl text-[#b9b5ab]">
+                Moments, events, and photographs curated for display.
+              </p>
             </div>
-
-            <PublicGalleryView
-              items={featuredGalleryMedia}
-              categories={categories}
-              hideAlbumFilter
-              emptyTitle="No gallery media published yet"
-              emptySubtitle="Upload photos or videos in Admin Studio, assign them to Gallery, and publish them to display them here."
-            />
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-sm font-semibold text-[#9bcab1] hover:text-[#c7e6d6] transition"
+            >
+              Full Gallery <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
           </RevealOnScroll>
+
+          <PublicGalleryView
+            items={featuredGalleryMedia}
+            categories={categories}
+            hideAlbumFilter
+            emptyTitle="No gallery media published yet"
+            emptySubtitle="Upload photos or videos in Admin Studio, assign them to Gallery, and publish them to display them here."
+          />
         </section>
 
-        {/* 8. Certificates — direct thumbnails with full-size Lightbox preview */}
+        {/* 8. Certificates — direct 4-column thumbnails with full-size Lightbox preview */}
         <CertificatesSection certificates={certificateMedia} />
 
-        {/* 9. Contact Section (preserved on page even though removed from navbar) */}
+        {/* 9. Contact Section */}
         <ContactSection profile={profile} deliveryConfigured={deliveryConfigured} />
 
         {/* 10. GitHub Contribution Activity Heatmap */}

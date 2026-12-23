@@ -9,7 +9,8 @@ type OrderableTable =
   | "skill_categories"
   | "personal_interests"
   | "media_items"
-  | "blur_reels";
+  | "blur_reels"
+  | "grind_profiles";
 
 /** Persist contiguous 0-based sort indices for an ordered list of row IDs. */
 export async function handleSortOrderRequest(

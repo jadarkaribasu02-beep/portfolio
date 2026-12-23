@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Camera,
+  Code2,
   ExternalLink,
   FolderKanban,
   Heart,
@@ -24,6 +25,7 @@ const ADMIN_LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/about", label: "About & Learning", icon: UserCheck },
   { href: "/admin/skills", label: "Skills & Categories", icon: Sparkles },
+  { href: "/admin/grind", label: "Grind Platforms", icon: Code2 },
   { href: "/admin/interests", label: "Things I Love", icon: Heart },
   { href: "/admin/blur", label: "Blur Reels", icon: InstagramIcon },
   { href: "/admin/media", label: "Media Library", icon: Images },

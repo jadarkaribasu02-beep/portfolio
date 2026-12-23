@@ -301,3 +301,28 @@ export interface InstagramConnectionSummary {
   service_role_configured: boolean;
   redirect_uri: string;
 }
+
+export type GrindPlatformKey =
+  | "geeksforgeeks"
+  | "leetcode"
+  | "codeforces"
+  | "other";
+
+export interface GrindProfile {
+  id: string;
+  platform: GrindPlatformKey;
+  display_name: string;
+  username: string;
+  profile_url: string;
+  tagline: string;
+  rating: number | null;
+  max_rating: number | null;
+  rank_label: string;
+  problems_solved: number | null;
+  contests_count: number | null;
+  extra_stats: Record<string, string | number>;
+  is_visible: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}

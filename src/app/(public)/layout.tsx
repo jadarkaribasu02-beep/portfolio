@@ -14,7 +14,7 @@ export default async function PublicLayout({
 
   return (
     <SmoothScrollProvider>
-      <div className="fantasy-page-bg min-h-screen flex flex-col text-[#172342] relative overflow-x-clip">
+      <div className="editorial-page-bg min-h-screen flex flex-col text-[#f3efe7] relative overflow-x-clip">
         <PublicHeader
           ownerName={profile.owner_name}
           avatarUrl={profile.avatar_media?.public_url ?? null}
